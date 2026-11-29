@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/metis_widget_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="108dp"
+  android:orientation="vertical" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="22dp" android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/metis_widget_unread" android:layout_width="12dp" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/metis_widget_accent" />
+    <TextView android:id="@+id/metis_widget_sender" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+      android:textSize="14sp" android:textColor="@color/metis_widget_foreground" android:maxLines="1" android:ellipsize="end" />
+  </LinearLayout>
+  <TextView android:id="@+id/metis_widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp"
+    android:paddingStart="12dp" android:textSize="11sp" android:textColor="@color/metis_widget_muted" />
+  <TextView android:id="@+id/metis_widget_subject" android:layout_width="match_parent" android:layout_height="22dp" android:paddingStart="12dp"
+    android:textSize="13sp" android:textColor="@color/metis_widget_foreground" android:maxLines="1" android:ellipsize="end" />
+  <TextView android:id="@+id/metis_widget_snippet" android:layout_width="match_parent" android:layout_height="20dp" android:paddingStart="12dp"
+    android:textSize="12sp" android:textColor="@color/metis_widget_muted" android:maxLines="1" android:ellipsize="end" />
+  <TextView android:id="@+id/metis_widget_tag" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:layout_marginStart="12dp" android:layout_marginTop="4dp" android:paddingStart="6dp" android:paddingEnd="6dp"
+    android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="11sp" android:textColor="@color/metis_widget_foreground"
+    android:background="@drawable/metis_widget_tag_background" android:maxLines="2" android:ellipsize="end" android:visibility="gone" />
+</LinearLayout>

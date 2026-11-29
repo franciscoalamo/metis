@@ -75,6 +75,8 @@ See also [AGENTS.md](../AGENTS.md) (scope as explicit input), [auth.md](auth.md)
 
 - **`mail.*` and `ai.*` work through `context.mail.adapter` and key every `(mailboxId, messageId)` write through `scopeMessage`** ([mail.md](mail.md)).
   - In the `all` mailbox, sending and draft writes take an explicit `fromMailboxSlug`, resolved by `resolveSender` ([mail.md](mail.md)).
+- **`mail.changes.watch` is the only streaming procedure**: an oRPC event iterator answered as `text/event-stream`, whose handler takes the request's `signal` and ends when the client disconnects ([mail.md](mail.md)).
+  - The route handler marks every event stream `no-cache, no-transform` and `X-Accel-Buffering: no`, so neither compression nor an nginx-style proxy holds events back. Its keep-alive comment interval (`EVENT_KEEP_ALIVE_MS`) must stay below the read timeout of the stream's clients (`InboxWidgetLive.kt` on Android).
 - **`drive.*` works through `context.drive.surface`** ([drive.md](drive.md)). The one exception is `drive.quotas`, which reports per drive and so asks each of `context.drive.drives` for its own adapter (`driveQuotas` in `src/drive/quota.ts`).
 - **`workflows.run` opens a durable trigger event with its typed inputs and returns its run id** ([workflow-runtime.md](workflow-runtime.md)).
   - `runs`, `getRun`, `cancelRun` and `resumeRun` share one visibility rule ([workflow-runs.md](workflow-runs.md)).

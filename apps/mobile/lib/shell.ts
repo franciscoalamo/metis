@@ -4,7 +4,11 @@ import { fetch as fetchNetworkState } from "@react-native-community/netinfo";
 import { Alert, Linking } from "react-native";
 import { create } from "zustand";
 
-import { clearCache as clearWebCache } from "@/modules/metis-shell";
+import {
+  clearCache as clearWebCache,
+  clearInboxWidgets,
+  rememberWidgetMailbox,
+} from "@/modules/metis-shell";
 
 import {
   beginLogin,
@@ -19,6 +23,7 @@ import { log, urlPath } from "./log";
 import { DEFAULT_SETTINGS, readSettings, writeSettings } from "./settings";
 import type { OfflineReason, Settings } from "./settings-types";
 import { readLastPath, readServer, resetStore, writeLastPath, writeServer } from "./store";
+import { widgetScope } from "./widget-scope";
 
 export const HOME_PATH = "/w";
 
@@ -70,6 +75,7 @@ export function showOffline(trigger: string) {
 }
 
 export function showLocal(page: "setup" | "signin", error: string | null = null) {
+  clearInboxWidgets();
   log("showing local screen", { page, error });
   setScreen(page === "setup" ? { kind: "setup" } : { kind: "signin", error });
 }
@@ -160,6 +166,8 @@ export function rememberServerPage(raw: string) {
   try {
     const url = new URL(raw);
     if (url.origin !== server || url.pathname === "/") return;
+    const scope = widgetScope(raw, server);
+    if (scope) rememberWidgetMailbox(scope);
     lastServerPath = `${url.pathname}${url.search}`;
     if (readSettings().restoreLastPage && isRestorablePath(lastServerPath)) {
       writeLastPath(lastServerPath);

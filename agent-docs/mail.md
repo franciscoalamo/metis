@@ -1,6 +1,6 @@
 # Mail — sessions, adapters and providers
 
-How a mail request reaches a provider: `MailSession`, the `MailAdapter` interface and its providers, the `all` aggregate mailbox, drafts, signatures and the workspace footer, personal mail state and undo send.
+How a mail request reaches a provider: `MailSession`, the `MailAdapter` interface and its providers, the `all` aggregate mailbox, drafts, signatures and the workspace footer, personal mail state, undo send and the inbox change stream.
 Paths are relative to `apps/web/`.
 See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mail-ai.md), [mail-rendering.md](mail-rendering.md), [servers.md](servers.md), [workflow-graph.md](workflow-graph.md), [orpc.md](orpc.md).
 
@@ -12,6 +12,7 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
 | Adapter interface + factory                         | `src/mail/adapter.ts` → `MailAdapter`, `MailChanges`, `getMailAdapter` · rows that follow a move `src/mail/moves.ts` → `followMoves`, `carryMessageRows`, `MESSAGE_ROWS`                                                                                                                                                                                                         |
 | The `all` mailbox                                   | `src/mail/aggregate.ts` → `getAggregateAdapter`                                                                                                                                                                                                                                                                                                                                  |
 | Providers                                           | `src/mail/providers/gmail.ts` → `gmailMail` · `microsoft.ts` → `microsoftMail` · `zoho.ts` → `zohoMail`, `detectRegion`, `loadAccount` · `imap.ts` → `imapMail` · `imap-pool.ts` → `withImap`, `lockMailbox`, `SEARCH_FOLDERS`, `retireImapServers` · IMAP body charsets `src/mail/charset.ts` → `decodeBody` · `gateway-client.ts` → `gatewayMail` ([gateways.md](gateways.md)) |
+| Inbox change stream                                 | `src/mail/watch.ts` → `watchMailChanges` · `MailAdapter.watch`, `MailWatch` in `src/mail/adapter.ts` · `src/mail/providers/imap-pool.ts` → `watchImapMailbox` · procedure `src/server/routes/mail/changes.ts` (`mail.changes.watch`)                                                                                                                                             |
 | Procedures                                          | `src/server/routes/mail/` (one file per area) · sender choice `src/server/routes/mail/sender.ts` → `resolveSender`                                                                                                                                                                                                                                                               |
 | Message cache, summaries cache                      | `src/mail/cache.ts` → `cacheMessage`, `getThreadSummary` ([mail-ai.md](mail-ai.md))                                                                                                                                                                                                                                                                                              |
 | Unsubscribe                                         | `src/mail/unsubscribe.ts` → `parseUnsubscribeHeader` · `src/mail/subscriptions.ts` → `scanSubscriptions`, `unsubscribeSenders` · table `mailUnsubscribe`                                                                                                                                                                                                                         |
@@ -74,6 +75,7 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
 
 - **Mute and read later are personal rows with no provider write**, keyed user × mailbox.
 - **The list's tab lives in `mail-store` (`listTabs`, keyed workspace/mailbox/folder).** `FolderView` mounts `EmailList` in a different tree with and without an open message, and the remount must keep the tab rather than fall back to Primary, which hides transactions.
+- **Message links name both `message` and `thread` in the mailbox folder URL.** `FolderView` fetches the thread through the scoped query cache, selects only a matching message in that folder and consumes both parameters, preserving other URL state. Missing messages show an error instead of selecting another thread member.
 - **A custom label's color is a palette name or a `#rrggbb` hex** (`customLabelColorSchema`).
   - A palette name resolves to the `--label-custom-*` tokens of the current theme; a hex is the mark as-is, and chip text takes its hue at the theme's `--label-custom-text-l` lightness (`customLabelColor`), so any pick stays readable in light and dark.
   - Labels exist only in Metis, so no provider palette limits the colors.
@@ -181,6 +183,14 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
   - A failed delete shows an error toast through `finish`'s `onDeleteFailed`; the send path passes none.
 - **The message area is the dialog's only scroll container, inside a dialog of fixed height.** ProseMirror scrolls the caret into view in its nearest scrolling ancestor (with `scrollThreshold` and `scrollMargin` on the editor); a composer that grows with its content has nothing to scroll and types below the screen.
 
+### The inbox change stream
+
+- **`mail.changes.watch` streams change signals, never mail.** It yields `ready` once every watched inbox is armed, then `changed` after each change; a client rereads through the ordinary guarded procedures.
+- **A watcher exists only while a stream subscribes to it.** `watchMailChanges` shares one watcher per workspace link in process memory and stops it with its last subscriber, so it is request-scoped work, not a second background runtime ([workflow-runtime.md](workflow-runtime.md)).
+- **Every watch round resolves the workspace link and its auth again** (`adapterFor` in `src/mail/watch.ts`), because a session's `ResolvedMailbox.auth` is fixed for one request: an unlinked mailbox, a quarantined connection or a removed server stops being watched at the next round.
+- **A stream ends on its own after a fixed lifetime and each person holds a bounded number of them**; a client reconnects through `mailSession`, which checks the session, 2FA, membership and the rate limit again, and one stream past the bound closes that person's oldest.
+  - The lifetime, the bound, the poll intervals and the retry backoff are the constants at the top of `src/mail/watch.ts`.
+
 ### Other rules
 
 - **Unsubscribe results are mailbox-scoped**: the sender dropped the address, not the person.
@@ -226,11 +236,17 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
   - With no address match it takes the first `ZOHO_ACCOUNT`, then the first account; connecting (`getProfile` in `src/connections/drivers/zoho.ts`) uses the same pick when the login has no profile email.
   - `zohoMail` binds a `ZohoSession` (`accessToken`, `email`); the account, its folder ids and its From address are cached per token for `ACCOUNT_CACHE_TTL_SEC`.
 - **Zoho region.** Every Zoho mail call goes through `detectRegion(session)`, which probes each DC's `/api/accounts` and pins the first 200 per token, in memory and in the cache driver.
-- **IMAP pool.** One `ImapFlow` per credential fingerprint in a module-level map, idle-evicted; `getMailboxLock` serializes access, so one account never exceeds one connection (Dovecot caps 10 per IP).
+- **IMAP pool.** One `ImapFlow` per credential fingerprint in a module-level map, idle-evicted; `getMailboxLock` serializes access, so the pool never holds more than one connection per account (Dovecot caps 10 per IP); a watched inbox adds one more (Change stream, below).
   - Every mailbox access goes through `ctx.lock(path)` (`lockMailbox`), which sends a `NOOP` when the pooled connection already has that mailbox selected.
   - A server reports another session's changes only around a command, and a `SEARCH` sees only messages the session was told about, so without the `NOOP` the first list after new mail arrives misses that mail.
   - The folder map is discovered once per connection; a lookup that finds no folder clears it, so a folder created later is found on the next call.
   - When a server entry changes, `retireImapServers` drops that entry's pooled connections: idle ones log out at once, busy ones close after their last lease.
+- **Change stream.** `watchMailChanges` subscribes to each of the session's mailboxes (every mailbox for `all`) and turns their notifications into one coalesced `changed` event.
+  - IMAP: `watchImapMailbox` opens the inbox read-only on a dedicated connection outside the pool and stays in `IDLE`, restarted before servers time it out; `exists`, `expunge` and `flags` each notify, so new mail, deletions and read state arrive as the server reports them.
+  - Gmail and Microsoft: the adapter's `changes` cursor is read on a short interval while the stream is open. Zoho and the gateways have no cursor, so the newest inbox id is compared on a longer one.
+  - `ready` waits until every watcher is armed (IDLE's mailbox is open, a first cursor is held) or a timeout passes, so a client that rereads on `ready` misses nothing that arrives after it.
+  - A watcher that reconnects notifies once, because changes during the gap were not reported; a failing watcher retries with backoff and logs under `[mail]`.
+  - `retireImapServers` closes the watch connections of a changed server entry along with its pooled ones.
 - **IMAP threading is synthesized.** `threadId` is the first Message-ID in `References`, else the message's own, computed from the envelope fetch with no extra round trip.
 - **IMAP sending.** SMTP does not file sent mail, so every send APPENDs to `\Sent` itself; a failed APPEND logs and still reports success, because the send succeeded.
 
@@ -245,6 +261,8 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
 - **The footer reaches only mail sent through Metis.** Mail sent from the provider's own app, including a Metis-created draft sent there, goes out without it.
 - **Signature images are hosted `https` links.** Embedded (`cid:`) images would need inline attachments in `DraftPayload` and every adapter.
 - **A reopened Outlook draft's signature is ordinary text** when Graph stripped the marker, so the composer picker appends the chosen signature instead of replacing it.
+- **Only IMAP inboxes are watched by server push.** Gmail push needs a Pub/Sub subscription the operator creates and Graph push needs a public URL ([workflow-graph.md](workflow-graph.md)), so both are read by cursor while a stream is open.
+- **The change stream covers the inbox only and lives in one process.** Other folders are not watched, and a stream's watchers run in the web process that serves it, so each open stream on an IMAP mailbox costs that process one connection per watched account.
 
 - **IMAP is known-degraded.**
   - Search is `SEARCH TEXT` over `SEARCH_FOLDERS` (Inbox, Archive, Sent): substring, no ranking.

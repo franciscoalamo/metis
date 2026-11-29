@@ -6,7 +6,7 @@ import {
 } from "expo-crypto";
 import { z } from "zod";
 
-import { clearStorageData } from "@/modules/metis-shell";
+import { clearInboxWidgets, clearStorageData } from "@/modules/metis-shell";
 
 import { errorMessage, requestJson } from "./http";
 import { log } from "./log";
@@ -95,6 +95,7 @@ export async function hasSession(server: string): Promise<boolean> {
 }
 
 export async function signOut(server: string | null) {
+  clearInboxWidgets();
   if (server) {
     try {
       await requestJson("POST", `${server}/api/auth/sign-out`, {});

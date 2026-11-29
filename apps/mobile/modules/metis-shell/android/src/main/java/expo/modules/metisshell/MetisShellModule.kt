@@ -12,7 +12,27 @@ class MetisShellModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MetisShell")
 
+    OnCreate {
+      appContext.reactContext?.let { InboxWidgetLive.sync(it) }
+    }
+
+    Function("rememberWidgetMailbox") { server: String, workspaceSlug: String, mailboxSlug: String ->
+      appContext.reactContext?.let { InboxWidgetStore.remember(it, InboxScope(server, workspaceSlug, mailboxSlug)) }
+    }
+
+    Function("clearInboxWidgets") {
+      appContext.reactContext?.let { InboxWidgetStore.clear(it) }
+    }
+
+    Function("refreshInboxWidgets") {
+      appContext.reactContext?.let {
+        InboxWidget.refreshAll(it)
+        InboxWidgetLive.sync(it)
+      }
+    }
+
     AsyncFunction("clearStorageData") { promise: Promise ->
+      appContext.reactContext?.let { InboxWidgetStore.clear(it) }
       val cookies = CookieManager.getInstance()
       cookies.removeAllCookies { _ ->
         cookies.flush()

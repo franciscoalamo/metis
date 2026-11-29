@@ -2,6 +2,7 @@ node_modules
 .expo
 /android
 /ios
+.gradle
 expo-env.d.ts
 *.jks
 *.p8

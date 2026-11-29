@@ -1,2 +1,29 @@
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+	<application>
+		<receiver android:name=".InboxWidget" android:exported="false" android:label="@string/metis_widget_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+			</intent-filter>
+			<meta-data android:name="android.appwidget.provider" android:resource="@xml/metis_inbox_widget" />
+		</receiver>
+		<service android:name=".InboxWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+		<service android:name=".InboxWidgetLive" android:exported="false" android:foregroundServiceType="specialUse">
+			<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Updates home-screen inbox widgets when the user's own Metis server reports a mailbox change" />
+		</service>
+		<receiver android:name=".InboxWidgetBootReceiver" android:exported="false">
+			<intent-filter>
+				<action android:name="android.intent.action.BOOT_COMPLETED" />
+				<action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+			</intent-filter>
+		</receiver>
+		<activity android:name=".InboxWidgetConfigureActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light.Dialog.Alert" android:label="@string/metis_widget_name">
+			<intent-filter>
+				<action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+			</intent-filter>
+		</activity>
+	</application>
 </manifest>

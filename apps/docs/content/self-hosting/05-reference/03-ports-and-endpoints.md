@@ -1,6 +1,6 @@
 ---
 title: Ports and endpoints
-description: The ports a server the metis CLI runs uses, the outbound access it needs, and the app's operator-facing addresses.
+description: The ports a server the metis CLI runs uses, the outbound access it needs, the app's operator-facing addresses, and what live inbox updates need from a proxy.
 ---
 
 ## Ports on the server
@@ -61,6 +61,27 @@ In maintenance mode, a browser that opens a page gets the maintenance page with 
 On a server the `metis` CLI runs with a domain, the CLI's own maintenance (during an upgrade, an undo, `sudo metis db export` or `sudo metis db move`) works differently. The app and the workers are stopped, and Caddy answers every address on your domain with `503`, `/api/livez` and `/api/readyz` included, until the app answers again. A browser that opens or reloads a page gets a plain maintenance page. Every other request gets a short JSON answer, including a form submitted from a tab that is already open and the app's own requests from that tab. Nothing answers on `127.0.0.1:3000` while the app is stopped. Caddy still passes requests on to the Resend gateway and storage addresses, although an export stops the Resend gateway while it runs. See [Health checks](/self-hosting/operate/health-checks#during-an-upgrade-undo-export-or-move).
 
 See [Health checks](/self-hosting/operate/health-checks) and [Background work](/self-hosting/configure/background-work).
+
+## Live inbox updates
+
+The inbox widget of the Android app keeps a connection to the app open while the phone's screen is on, one for each mailbox its widgets show. Over it, the app tells the widget that an inbox changed, and the widget then loads the inbox again. The connection carries no mail. For what users see, see [Inbox widget](/guide/apps/mobile-app#inbox-widget).
+
+There is nothing to turn on: no environment variable, dashboard setting, port or `metis` command. The connection is an ordinary HTTPS request to the app's address, answered as a stream:
+
+| Fact                                  | Value                                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Response type                         | `text/event-stream`, with `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no` |
+| Keep-alive while nothing changes      | A comment line every 20 seconds                                                               |
+| The phone gives up on a silent stream | After 50 seconds. It then tries again, waiting longer each time, up to 5 minutes.             |
+| Longest connection                    | 30 minutes. The app then ends it, and the phone connects again.                               |
+| Connections for each person           | 8 at a time. One more ends that person's oldest.                                              |
+
+Plan for these:
+
+- **A proxy in front of the app must not buffer these responses.** A reverse proxy, load balancer or CDN that you run in front of the app must pass each `text/event-stream` response on as it arrives. If it holds the response back, the phone gets nothing, gives up after 50 seconds and tries again later. Live updates then never arrive. The widget updates only on Android's own schedule, about every 30 minutes, and when the user opens the app. nginx honors `X-Accel-Buffering: no`. The Caddy that `metis domain` adds needs no change.
+- **Idle timeouts.** The keep-alive every 20 seconds keeps a quiet connection alive through a proxy whose idle timeout is longer than that. Set the proxy's idle timeout above 20 seconds. If a proxy still cuts connections, the phone connects again on its own, but it can wait longer before each new try, up to 5 minutes. Live updates then arrive late.
+- **One more connection to each IMAP server.** For each IMAP mailbox that a widget follows, the app holds one more connection to that mailbox's IMAP server, beside the one it uses for normal mail. Count it on a mail server that limits connections for each user or address. A widget that shows every mailbox of a workspace follows up to 25 of them. The app closes the connection when no widget follows the mailbox, for example while the phone's screen is off.
+- **An older server release has no live updates.** Against it, the widget updates only on Android's schedule and when the user opens the app. A tap on a message in the widget opens the inbox instead of the message. Upgrade the server to get both. See [Upgrade and undo](/self-hosting/operate/upgrade-and-undo).
 
 ## Images
 

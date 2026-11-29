@@ -6,10 +6,21 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Added
+
+- Android home-screen inbox widgets with mailbox selection, scrolling email previews, unread indicators, background updates and tap-to-open messages.
+- Android inbox widgets update as mail arrives, while the screen is on and when it turns on, on servers that offer the inbox change stream. A silent **Inbox widget updates** notification shows while the app listens; you can hide it in Android's notification settings.
+
 ### Changed
 
+- Android inbox widgets update without refresh controls or loading text and preserve the last successful update time.
+- Android inbox widgets show each message's exact local date and time and its saved tag, including custom tags.
 - **Clear cache** in Settings also resets light or dark mode, layouts, views, hidden calendars and recent searches. You stay signed in.
 - The app's own screens use Inter and JetBrains Mono instead of DM Sans and DM Mono.
+
+### Fixed
+
+- Android inbox widgets avoid a refresh lockup when the app resumes.
 
 ## Releases
 

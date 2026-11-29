@@ -30,6 +30,66 @@ const SEEDED = [
 ];
 const TAB_OF: Record<string, string> = { Promo: "Promos" };
 
+test("a widget message link opens once on a phone and preserves other query parameters", async ({
+  page,
+  account,
+  rpc,
+}) => {
+  const { emails } = await rpc<{
+    emails: { id: string; threadId?: string; subject: string }[];
+  }>("mail.messages.list", {
+    workspaceSlug: account.workspaceSlug,
+    mailboxSlug: account.mailboxSlug,
+    folder: "inbox",
+    limit: 50,
+  });
+  const email = emails.find((message) => message.subject === SUBJECTS.kickoff);
+  if (!email) throw new Error("The seeded kickoff message is missing");
+  const params = new URLSearchParams({
+    message: email.id,
+    thread: email.threadId ?? email.id,
+    source: "widget",
+  });
+  const link = `${mailPath(account)}?${params.toString()}`;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(link);
+  await expect(messageHeading(page)).toHaveText(SUBJECTS.kickoff);
+  await expect(messageToolbar(page)).toBeVisible();
+  await expect(page).toHaveURL((url) => url.search === "?source=widget");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Inbox", exact: true })).toBeVisible();
+  await expect(messageToolbar(page)).toHaveCount(0);
+  await page.goto(link);
+  await expect(messageHeading(page)).toHaveText(SUBJECTS.kickoff);
+});
+
+test("a stale widget message link does not open another message in its thread", async ({
+  page,
+  account,
+  rpc,
+}) => {
+  const { emails } = await rpc<{
+    emails: { id: string; threadId?: string; subject: string }[];
+  }>("mail.messages.list", {
+    workspaceSlug: account.workspaceSlug,
+    mailboxSlug: account.mailboxSlug,
+    folder: "inbox",
+    limit: 50,
+  });
+  const email = emails.find((message) => message.subject === SUBJECTS.kickoff);
+  if (!email) throw new Error("The seeded kickoff message is missing");
+  const params = new URLSearchParams({
+    message: "missing-widget-message",
+    thread: email.threadId ?? email.id,
+  });
+  await page.goto(`${mailPath(account)}?${params.toString()}`);
+  await expect(
+    page.getByText("This message is no longer available in this folder.", { exact: true }),
+  ).toBeVisible();
+  await expect(messageToolbar(page)).toHaveCount(0);
+  await expect(page).toHaveURL((url) => url.search === "");
+});
+
 test("the inbox lists the seeded messages with their decision-model labels", async ({
   page,
   account,

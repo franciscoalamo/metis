@@ -2944,6 +2944,10 @@ export const draftStanceInputSchema = mailboxScopeSchema.extend({
   draft: z.string().max(4000).optional(),
 });
 
+export const mailChangeEventSchema = z.object({
+  kind: z.enum(["ready", "changed"]),
+});
+
 export const listMuteOutputSchema = z.object({
   threadIds: z.array(z.string()),
 });
@@ -4061,6 +4065,7 @@ export type SetLabelOnMessageInput = z.infer<typeof setOnMessageInputSchema>;
 export type SetLabelOnMessageOutput = z.infer<typeof setOnMessageOutputSchema>;
 export type ClearLabelOnMessageInput = z.infer<typeof clearOnMessageInputSchema>;
 export type ClearLabelOnMessageOutput = z.infer<typeof clearOnMessageOutputSchema>;
+export type MailChangeEvent = z.infer<typeof mailChangeEventSchema>;
 export type ListMuteOutput = z.infer<typeof listMuteOutputSchema>;
 export type MuteThreadsInput = z.infer<typeof muteThreadsInputSchema>;
 export type MuteThreadsOutput = z.infer<typeof muteThreadsOutputSchema>;

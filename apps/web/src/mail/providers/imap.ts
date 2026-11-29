@@ -39,6 +39,7 @@ import {
   type ImapContext,
   requiresStartTls,
   SEARCH_FOLDERS,
+  watchImapMailbox,
   withImap,
   withImapMailbox,
   withImapPath,
@@ -70,6 +71,7 @@ export function imapMail(credentials: ImapCredentials, from: string): MailAdapte
       listAttachments,
       downloadAttachment,
       changes,
+      watch: watchImapMailbox,
     },
     credentials,
   );

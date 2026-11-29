@@ -1,0 +1,8 @@
+<resources>
+  <color name="metis_widget_background">#FAFAFA</color>
+  <color name="metis_widget_foreground">#171717</color>
+  <color name="metis_widget_muted">#525252</color>
+  <color name="metis_widget_accent">#087F6B</color>
+  <color name="metis_widget_divider">#E5E5E5</color>
+  <color name="metis_widget_tag_background">#EDEDED</color>
+</resources>

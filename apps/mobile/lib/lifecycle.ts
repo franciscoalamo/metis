@@ -1,6 +1,8 @@
 import { addEventListener } from "@react-native-community/netinfo";
 import { AppState, Linking } from "react-native";
 
+import { refreshInboxWidgets } from "@/modules/metis-shell";
+
 import { log } from "./log";
 import { handleLink, reconnectOrRefresh, route, setNetworkOnline } from "./shell";
 import { checkForUpdatesIfDue } from "./update";
@@ -21,6 +23,7 @@ export function startShell() {
     appState = next;
     if (!resumed) return;
     log("app resumed");
+    refreshInboxWidgets();
     void reconnectOrRefresh("resume");
     void checkForUpdatesIfDue("resume");
   });

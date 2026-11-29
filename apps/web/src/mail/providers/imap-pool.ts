@@ -1,14 +1,18 @@
 import "server-only";
 import crypto from "node:crypto";
 
-import { ImapFlow } from "imapflow";
+import { ImapFlow, type ImapFlowOptions } from "imapflow";
 
 import type { ImapCredentials, MailEndpoint } from "@/connections/types";
 import { keysOf } from "@/lib/guards";
 import type { MailFolder } from "@/types/mail";
 
+import type { MailWatch } from "../adapter";
+
 const IDLE_MS = 5 * 60_000;
 const CONNECT_TIMEOUT_MS = 20_000;
+const WATCH_IDLE_MS = 9 * 60_000;
+const WATCH_MIN_ROUND_MS = 1_000;
 
 export type FolderMap = Record<MailFolder, string | null>;
 
@@ -23,8 +27,15 @@ interface Entry {
   settings: string;
 }
 
+interface Watcher {
+  client: ImapFlow;
+  serverId: string;
+  settings: string;
+}
+
 const pool = new Map<string, Entry>();
 const connecting = new Map<string, Promise<Entry>>();
+const watchers = new Set<Watcher>();
 
 function poolKey(credentials: ImapCredentials): string {
   const material = JSON.stringify([
@@ -53,8 +64,12 @@ export function requiresStartTls(endpoint: MailEndpoint): boolean {
   return !endpoint.secure && !endpoint.plain;
 }
 
-function imapClient(credentials: ImapCredentials): ImapFlow {
+function imapClient(
+  credentials: ImapCredentials,
+  options: Partial<ImapFlowOptions> = {},
+): ImapFlow {
   return new ImapFlow({
+    ...options,
     host: credentials.imap.host,
     port: credentials.imap.port,
     secure: credentials.imap.secure,
@@ -76,6 +91,11 @@ export function retireImapServers(current: Map<string, string>): void {
     if (entry.leases === 0) {
       entry.client.logout().catch(() => entry.client.close());
     }
+  }
+  for (const watcher of watchers) {
+    if (current.get(watcher.serverId) === watcher.settings) continue;
+    watchers.delete(watcher);
+    watcher.client.close();
   }
 }
 
@@ -288,5 +308,50 @@ export async function verifyImap(credentials: ImapCredentials): Promise<void> {
     await client.list();
   } finally {
     await client.logout().catch(() => client.close());
+  }
+}
+
+export async function watchImapMailbox(
+  credentials: ImapCredentials,
+  folder: MailFolder,
+  watch: MailWatch,
+): Promise<void> {
+  const path = await withImap(credentials, async (ctx) => ctx.path(folder));
+  if (watch.signal.aborted) return;
+
+  const client = imapClient(credentials, { disableAutoIdle: true, maxIdleTime: WATCH_IDLE_MS });
+  const watcher: Watcher = {
+    client,
+    serverId: credentials.serverId,
+    settings: imapSettingsKey(credentials),
+  };
+  const close = () => {
+    try {
+      client.close();
+    } catch {}
+  };
+  client.on("error", close);
+  client.on("exists", watch.onChange);
+  client.on("expunge", watch.onChange);
+  client.on("flags", watch.onChange);
+  watch.signal.addEventListener("abort", close, { once: true });
+  watchers.add(watcher);
+
+  try {
+    await client.connect();
+    await client.mailboxOpen(path, { readOnly: true });
+    if (!watchers.has(watcher)) return;
+    watch.onReady();
+    while (client.usable && !watch.signal.aborted) {
+      const started = Date.now();
+      // oxlint-disable-next-line eslint/no-await-in-loop -- each IDLE round starts only after the previous one ends
+      await client.idle();
+      if (Date.now() - started < WATCH_MIN_ROUND_MS) break;
+    }
+  } finally {
+    watch.signal.removeEventListener("abort", close);
+    watchers.delete(watcher);
+    if (client.usable) await client.logout().catch(close);
+    else close();
   }
 }

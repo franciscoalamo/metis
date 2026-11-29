@@ -28,6 +28,7 @@ const OPERATIONS: Record<string, string> = {
   "workspaceSignatures.delete": "delete that signature",
   "workspaceSignatures.setFooter": "save the mail footer",
   "mail.thread.get": "load that conversation",
+  "mail.changes.watch": "watch that mailbox",
   "mail.attachments.list": "load the attachments",
   "mail.attachments.download": "download that attachment",
   "mail.subscriptions.list": "scan your subscriptions",
