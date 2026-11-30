@@ -8,6 +8,7 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Releases
 
+- [0.4.5](../../releases/app-v0.4.5.md) - 2026-11-30
 - [0.4.4](../../releases/app-v0.4.4.md) - 2026-11-30
 - [0.4.3](../../releases/app-v0.4.3.md) - 2026-11-30
 - [0.4.2](../../releases/app-v0.4.2.md) - 2026-11-25

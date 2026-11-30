@@ -239,7 +239,10 @@ export function CopyButton({
 
 export function CompactShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] text-foreground">
+    <div
+      data-slot="summary-compact"
+      className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] text-foreground"
+    >
       <CompactActions>{children}</CompactActions>
     </div>
   );
