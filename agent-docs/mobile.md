@@ -71,6 +71,9 @@ See also [AGENTS.md](../AGENTS.md), [desktop.md](desktop.md), [downloads.md](dow
   - The flows that reach it are links in rendered mail (the email frame's `<base target="_blank">`) and summary, unsubscribe and event links that point at the instance.
 - **Android's back button walks the webview's history only while the main screen is focused** (`useFocusEffect`), so it closes Settings or a popup first.
 - **Update notices are Android-only**, as on the desktop otherwise: "Check for updates" in General, a check at start-up and on resume at most once a day against `downloads.trymetis.email`, a native alert with "Download" and "Later" once per new version, and a status row in About ([desktop.md](desktop.md)).
+  - **A build with `METIS_UPDATE_REPO=<owner>/<name>` set at prebuild checks that repository's GitHub releases instead and installs the update itself** (`plugins/with-github-updates.js`, which also adds `REQUEST_INSTALL_PACKAGES`; `fetchGithubApkRelease` in `packages/shell-core/src/update.ts`). Builds without it keep the permission out, as Google Play requires.
+  - The newest non-pre-release `mobile-v*` release whose `metis-suite-universal-linux-android.apk` has a GitHub `sha256:` digest and a `github.com/<repo>/releases/download/` URL wins; the alert reads "Update" and "Later".
+  - `AppUpdater.kt` (`installUpdate`) asks for the install-unknown-apps permission first, downloads into `cache/updates/`, refuses a file whose SHA-256 differs from the digest, and hands it to Android's installer through `MetisUpdateFileProvider`. Android still refuses an APK signed with another key.
 - **`metro`, `metro-cache` and `metro-transform-worker` are pinned in `devDependencies` to the version `@expo/metro` wraps; bump them with the SDK.** Uniwind's Metro hooks patch Metro's `Graph`, and under Bun's isolated linker an unpinned peer resolves a different copy, so the patch would land on a Metro Expo never runs.
 
 ## How it works

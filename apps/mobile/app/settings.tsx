@@ -24,7 +24,9 @@ import {
 import {
   checkForUpdates,
   downloadUpdate,
+  installsInApp,
   markAnnounced,
+  updateSource,
   updatesSupported,
   useUpdate,
 } from "@/lib/update";
@@ -146,6 +148,7 @@ export default function SettingsScreen() {
   const settings = useShell((state) => state.settings);
   const server = useShell((state) => state.server);
   const update = useUpdate((state) => state.status);
+  const installing = useUpdate((state) => state.installing);
   const [cacheStatus, setCacheStatus] = useState("Keeps you signed in.");
 
   async function onClearCache() {
@@ -193,7 +196,7 @@ export default function SettingsScreen() {
             {updatesSupported ? (
               <Row
                 title="Check for updates"
-                description="Asks downloads.trymetis.email once a day whether a newer version exists. Your server is never contacted."
+                description={`Asks ${updateSource} once a day whether a newer version exists. Your server is never contacted.`}
               >
                 <Switch
                   checked={settings.checkForUpdates}
@@ -311,8 +314,10 @@ export default function SettingsScreen() {
                 description={updateText(update, Application.nativeApplicationVersion ?? "unknown")}
               >
                 {update.state === "available" ? (
-                  <Button onPress={downloadUpdate}>
-                    <Text>Download</Text>
+                  <Button disabled={installing} onPress={downloadUpdate}>
+                    <Text>
+                      {installing ? "Downloading…" : installsInApp ? "Update" : "Download"}
+                    </Text>
                   </Button>
                 ) : (
                   <Button

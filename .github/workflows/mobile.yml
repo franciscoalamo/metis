@@ -37,6 +37,8 @@ jobs:
     name: universal-linux-android
     needs: release
     runs-on: ubuntu-latest
+    env:
+      METIS_UPDATE_REPO: ${{ vars.MOBILE_UPDATE_REPO }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -98,7 +100,7 @@ jobs:
           if-no-files-found: error
 
       - name: Build the release bundle with the Play upload key
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && vars.PLAY_SERVICE_ACCOUNT != ''
         working-directory: apps/mobile/android
         env:
           PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
@@ -124,7 +126,7 @@ jobs:
           cp "$bundle" "$GITHUB_WORKSPACE/play/metis-suite.aab"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && vars.PLAY_SERVICE_ACCOUNT != ''
         with:
           name: play-bundle
           path: play/metis-suite.aab
@@ -132,7 +134,7 @@ jobs:
 
   play:
     needs: build
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' && vars.PLAY_SERVICE_ACCOUNT != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -163,6 +165,13 @@ jobs:
     needs: [release, build]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.DOWNLOADS_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.DOWNLOADS_R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.DOWNLOADS_R2_BUCKET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -177,12 +186,16 @@ jobs:
           path: out
           merge-multiple: true
 
-      - name: Upload to R2
+      - name: Attach the APK to the GitHub release
+        if: vars.MOBILE_UPDATE_REPO == github.repository
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.DOWNLOADS_R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.DOWNLOADS_R2_SECRET_ACCESS_KEY }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.DOWNLOADS_R2_BUCKET }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" out/metis-suite-universal-linux-android.apk --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Upload to R2
+        if: env.R2_BUCKET != ''
+        env:
           VERSION: ${{ needs.release.outputs.version }}
           LATEST: ${{ needs.release.outputs.latest }}
           TRACK: mobile

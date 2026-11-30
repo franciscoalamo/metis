@@ -2,7 +2,7 @@
   "expo": {
     "name": "Metis Suite",
     "slug": "metis-suite",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "scheme": "metis-suite",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -66,7 +66,8 @@
       ],
       "./plugins/with-loopback-cleartext.js",
       "./plugins/with-version-code.js",
-      "./plugins/with-release-signing.js"
+      "./plugins/with-release-signing.js",
+      "./plugins/with-github-updates.js"
     ],
     "experiments": {
       "typedRoutes": true
