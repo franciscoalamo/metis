@@ -268,6 +268,7 @@ export async function buildThreadSummary(
   messageId: string,
   threadId?: string,
   beforeModel?: () => Promise<void>,
+  retry = false,
 ): Promise<SummaryResponse> {
   const scopedThread = scopeMessage(session, threadId ?? messageId);
   const model = summaryModelKey();
@@ -294,7 +295,8 @@ export async function buildThreadSummary(
     current &&
     current.lastMessageId === currentLastId &&
     current.messageCount === currentCount &&
-    !retryDue(current.summary)
+    !retryDue(current.summary) &&
+    !(retry && current.summary.failedAt !== undefined)
   ) {
     return {
       ...current.summary,
@@ -353,9 +355,14 @@ export async function summarizeThread(
   session: MailScope,
   messageId: string,
   threadId?: string,
+  retry = false,
 ): Promise<{ cards: SummaryCard[]; spec: Spec | null; failed: boolean }> {
-  const { cards, failedAt } = await buildThreadSummary(session, messageId, threadId, () =>
-    enforceRateLimit(session.userId, RATE_LIMITS.threadSummary),
+  const { cards, failedAt } = await buildThreadSummary(
+    session,
+    messageId,
+    threadId,
+    () => enforceRateLimit(session.userId, RATE_LIMITS.threadSummary),
+    retry,
   );
   return {
     cards,

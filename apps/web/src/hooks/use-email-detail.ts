@@ -1,7 +1,13 @@
 "use client";
 
 import { ORPCError } from "@orpc/client";
-import { skipToken, useQueries, useQuery } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { rpc } from "@/lib/orpc";
@@ -246,14 +252,28 @@ export function useThreadSummary(email: Email | null, enabled = true) {
   const threadId = email?.threadId;
   const folder = email?.folder;
   const wanted = Boolean(id && enabled && folder !== "drafts");
+  const input = id && wanted ? { ...scope, messageId: id, threadId } : null;
+  const queryClient = useQueryClient();
   const query = useQuery(
     rpc.ai.threadSummary.queryOptions({
-      input: id && wanted ? { ...scope, messageId: id, threadId } : skipToken,
+      input: input ?? skipToken,
       staleTime: Infinity,
       ...retryWhenRateLimited,
     }),
   );
-  const failure = query.error ?? waitingOnRateLimit(query);
+  const retryMutation = useMutation(
+    rpc.ai.threadSummary.mutationOptions({
+      onSuccess: (data, { retry: _retry, ...asked }) => {
+        queryClient.setQueryData(rpc.ai.threadSummary.queryKey({ input: asked }), data);
+      },
+    }),
+  );
+  const retrying = retryMutation.isPending && retryMutation.variables?.messageId === id;
+  const retryFailure = retryMutation.variables?.messageId === id ? retryMutation.error : null;
+  const failure = retryFailure ?? query.error ?? waitingOnRateLimit(query);
+  const retry = () => {
+    if (input) retryMutation.mutate({ ...input, retry: true });
+  };
 
   const aiOff = query.error instanceof ORPCError && query.error.code === "FORBIDDEN";
   const shown = wanted && !aiOff;
@@ -264,7 +284,8 @@ export function useThreadSummary(email: Email | null, enabled = true) {
 
   return {
     result: shown ? (query.data ?? null) : null,
-    loading: shown && query.isFetching && !failure,
-    error: shown && failure ? failure.message || "Try again in a moment." : null,
+    loading: shown && (retrying || (query.isFetching && !failure)),
+    error: shown && !retrying && failure ? failure.message || "Try again in a moment." : null,
+    retry,
   };
 }
