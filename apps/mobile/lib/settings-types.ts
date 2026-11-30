@@ -3,6 +3,7 @@ export interface Settings {
   textZoom: number;
   checkForUpdates: boolean;
   announcedVersion: string | null;
+  mailNotifications: boolean;
 }
 
 export type OfflineReason = "offline" | "unreachable";

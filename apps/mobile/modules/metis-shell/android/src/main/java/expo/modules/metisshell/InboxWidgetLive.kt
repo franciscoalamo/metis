@@ -108,7 +108,8 @@ class InboxWidgetLive : Service() {
       stopSelf()
       return
     }
-    val wanted = if (getSystemService(PowerManager::class.java).isInteractive) scopes else emptySet()
+    val awake = getSystemService(PowerManager::class.java).isInteractive
+    val wanted = if (awake || InboxMailNotifier.enabled(this)) scopes else emptySet()
     streams.keys.filter { it !in wanted }.forEach { streams.remove(it)?.close() }
     wanted.filter { it !in streams }.forEach { scope -> streams[scope] = Stream(scope).also { it.start() } }
     if (retry) streams.values.forEach { it.wake() }

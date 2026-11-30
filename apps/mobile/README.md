@@ -44,6 +44,12 @@ While a configured widget exists, a foreground service (`InboxWidgetLive`) keeps
 - Phones that stop background apps need the app exempted, or the service is ended until you open the app again. On Xiaomi (MIUI, HyperOS): enable **Autostart** for Metis Suite and set **Battery saver** to **No restrictions**.
 - A reverse proxy in front of the server must pass `text/event-stream` through unbuffered. The server sends `X-Accel-Buffering: no`, which nginx honors.
 
+### New mail notifications
+
+Turn on **New mail notifications** in the app's Settings (Android only, off by default); Android asks for the notification permission. Each new unread message in a widget's mailbox then gets a notification with its sender, subject and preview, and tapping it opens the message. The first update after the app starts only records what is already there.
+
+With notifications on, the app keeps listening while the screen is off. Android suspends network access for idle apps, so a notification can arrive late (at the next maintenance window, or when you pick up the phone) unless Metis Suite is exempt from battery optimization. Notifications cover only mailboxes shown by a widget.
+
 To check it on a device: `adb shell dumpsys activity services email.trymetis.suite | grep InboxWidgetLive` shows the running service; deliver a message to the widget's mailbox with the screen on and the list updates within a few seconds.
 
 Email previews are visible to anyone who can see your home screen. Metis keeps widget messages in memory, but the Android launcher owns the displayed widget views. Signing out, resetting, or switching servers clears the widgets; choose a mailbox again after signing in. A failed mail refresh removes the old message list and shows an error rather than an out-of-date inbox. If only tags, or only some mailboxes of All mailboxes, cannot be loaded, mail remains visible and the footer adds a warning after the update time.

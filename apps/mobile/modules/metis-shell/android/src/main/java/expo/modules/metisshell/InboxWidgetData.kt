@@ -23,7 +23,7 @@ internal class InboxSnapshot(
 )
 
 internal object InboxWidgetData {
-  private const val LIMIT = 25
+  const val LIMIT = 25
   private val snapshots = HashMap<Int, InboxSnapshot>()
   private val reset = HashSet<Int>()
 
@@ -88,8 +88,14 @@ internal object InboxWidgetData {
       val snapshot = InboxSnapshot(requested, rows, labels, warning, error)
       snapshots[id] = snapshot
       if (error == null) InboxWidgetStore.recordUpdate(context, id)
+      InboxMailNotifier.onSnapshot(context, snapshot)
       return snapshot
     }
+  }
+
+  fun messagePath(scope: InboxScope, email: JSONObject): String {
+    val threadId = email.optString("threadId").ifBlank { email.getString("id") }
+    return "${scope.path()}?message=${Uri.encode(email.getString("id"))}&thread=${Uri.encode(threadId)}"
   }
 
   private fun fetch(scope: InboxScope, current: () -> Boolean, procedure: String, input: JSONObject = JSONObject()): JSONObject {
@@ -151,9 +157,8 @@ internal object InboxWidgetData {
       }
       views.setTextViewText(R.id.metis_widget_tag, tag)
     }
-    val threadId = email.optString("threadId").ifBlank { email.getString("id") }
-    val path = "${scope.path()}?message=${Uri.encode(email.getString("id"))}&thread=${Uri.encode(threadId)}"
-    val data = Uri.Builder().scheme("metis-suite").authority("open").appendQueryParameter("path", path).build()
+    val data = Uri.Builder().scheme("metis-suite").authority("open")
+      .appendQueryParameter("path", messagePath(scope, email)).build()
     views.setOnClickFillInIntent(R.id.metis_widget_row, Intent().setData(data))
     return views
   }

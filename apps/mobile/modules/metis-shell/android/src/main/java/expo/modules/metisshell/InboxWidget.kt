@@ -81,6 +81,7 @@ object InboxWidgetStore {
   @Synchronized fun clear(context: Context) {
     prefs(context).edit().clear().commit()
     InboxWidgetData.clear()
+    InboxMailNotifier.clear(context)
     InboxWidget.refreshAll(context)
     InboxWidgetLive.sync(context)
   }

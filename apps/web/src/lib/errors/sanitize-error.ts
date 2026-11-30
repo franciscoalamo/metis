@@ -107,6 +107,14 @@ function reasonsOf(err: unknown): string[] {
   return isRecord(err.response) ? reasonsFromBody(err.response.data) : [];
 }
 
+const RETRYABLE_RATE_REASONS = new Set(["ratelimitexceeded", "userratelimitexceeded"]);
+
+export function isRateLimitError(err: unknown): boolean {
+  const status = statusOf(err);
+  if (status === 429) return true;
+  return status === 403 && reasonsOf(err).some((reason) => RETRYABLE_RATE_REASONS.has(reason));
+}
+
 function operationFor(path?: readonly string[]): string | undefined {
   if (!path?.length) return undefined;
   return OPERATIONS[path.join(".")];

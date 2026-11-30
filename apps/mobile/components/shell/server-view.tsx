@@ -73,11 +73,16 @@ export function ServerView({ url }: { url: string }) {
 
   function onNavigationStateChange(navigation: WebViewNavigation) {
     canGoBack.current = navigation.canGoBack;
-    rememberServerPage(navigation.url);
     const target = parse(navigation.url);
-    if (target && decide(target, readServer()) === "sign-in") {
-      signInRequired(target.toString());
+    const decision = target ? decide(target, readServer()) : "allow";
+    if (target && decision === "settings") {
+      if (navigation.loading) return;
+      if (navigation.canGoBack) webView.current?.goBack();
+      apply(decision, target);
+      return;
     }
+    rememberServerPage(navigation.url);
+    if (target && decision === "sign-in") signInRequired(target.toString());
   }
 
   function onError(event: WebViewErrorEvent) {

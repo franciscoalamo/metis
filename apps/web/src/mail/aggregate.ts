@@ -151,11 +151,9 @@ async function fanOut(
         const res = await run(mailbox, await adapterForMailbox(mailbox));
         return { mailbox, res, error: null as string | null };
       } catch (err) {
-        return {
-          mailbox,
-          res: null,
-          error: sanitizeError(err),
-        };
+        const error = sanitizeError(err);
+        console.warn(`[mail-aggregate] mailbox ${mailbox.mailboxId} failed: ${error}`);
+        return { mailbox, res: null, error };
       }
     }),
   );

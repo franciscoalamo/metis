@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { shareAsync } from "expo-sharing";
 import { Minus, Plus, X } from "lucide-react-native";
 import { type ReactNode, useState } from "react";
-import { Alert, Platform, ScrollView, View } from "react-native";
+import { Alert, PermissionsAndroid, Platform, ScrollView, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -106,6 +106,20 @@ function updateText(status: UpdateStatus, version: string): string {
   }
 }
 
+async function setMailNotifications(enabled: boolean) {
+  if (enabled && Number(Platform.Version) >= 33) {
+    const answer = await PermissionsAndroid.request("android.permission.POST_NOTIFICATIONS");
+    if (answer !== PermissionsAndroid.RESULTS.GRANTED) {
+      Alert.alert(
+        "Notifications are off",
+        "Allow notifications for Metis Suite in Android's settings, then turn this on again.",
+      );
+      return;
+    }
+  }
+  updateSettings({ mailNotifications: enabled });
+}
+
 async function checkNow() {
   markAnnounced(await checkForUpdates());
 }
@@ -187,6 +201,17 @@ export default function SettingsScreen() {
                     updateSettings({ checkForUpdates: next });
                     if (next) void checkNow();
                   }}
+                />
+              </Row>
+            ) : null}
+            {Platform.OS === "android" ? (
+              <Row
+                title="New mail notifications"
+                description="Notifies you about new mail in the mailboxes your inbox widgets show."
+              >
+                <Switch
+                  checked={settings.mailNotifications}
+                  onCheckedChange={(next) => void setMailNotifications(next)}
                 />
               </Row>
             ) : null}

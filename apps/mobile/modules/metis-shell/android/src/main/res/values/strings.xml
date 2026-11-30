@@ -17,4 +17,6 @@
   <string name="metis_widget_live_channel_description">Shown while Metis listens for new mail to keep the inbox widget current. You can hide this notification.</string>
   <string name="metis_widget_live_title">Inbox widget</string>
   <string name="metis_widget_live_text">Listening for new mail</string>
+  <string name="metis_mail_channel">New mail</string>
+  <string name="metis_mail_channel_description">New messages in the mailboxes your inbox widgets show.</string>
 </resources>

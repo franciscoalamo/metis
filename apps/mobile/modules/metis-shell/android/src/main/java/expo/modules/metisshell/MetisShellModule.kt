@@ -20,6 +20,10 @@ class MetisShellModule : Module() {
       appContext.reactContext?.let { InboxWidgetStore.remember(it, InboxScope(server, workspaceSlug, mailboxSlug)) }
     }
 
+    Function("setMailNotifications") { enabled: Boolean ->
+      appContext.reactContext?.let { InboxMailNotifier.setEnabled(it, enabled) }
+    }
+
     Function("clearInboxWidgets") {
       appContext.reactContext?.let { InboxWidgetStore.clear(it) }
     }

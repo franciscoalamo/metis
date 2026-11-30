@@ -247,6 +247,9 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
   - `ready` waits until every watcher is armed (IDLE's mailbox is open, a first cursor is held) or a timeout passes, so a client that rereads on `ready` misses nothing that arrives after it.
   - A watcher that reconnects notifies once, because changes during the gap were not reported; a failing watcher retries with backoff and logs under `[mail]`.
   - `retireImapServers` closes the watch connections of a changed server entry along with its pooled ones.
+- **Gmail bursts go through one lane per account** (`gmailCall` in `src/mail/providers/gmail-throttle.ts`): a list page reads each message with its own request, and Google limits both the rate and the number of requests in flight per user.
+  - The lane bounds the requests in flight for one access token across every caller in the process (a page load, a widget refresh, a watcher), and retries a rate-limit answer a few times with a growing, jittered wait before the mailbox fails.
+  - A mailbox that still fails in `all` is logged under `[mail-aggregate]` with its sanitized reason, because the list only names it.
 - **IMAP threading is synthesized.** `threadId` is the first Message-ID in `References`, else the message's own, computed from the envelope fetch with no extra round trip.
 - **IMAP sending.** SMTP does not file sent mail, so every send APPENDs to `\Sent` itself; a failed APPEND logs and still reports success, because the send succeeded.
 

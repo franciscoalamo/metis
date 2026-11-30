@@ -1,9 +1,10 @@
 import { addEventListener } from "@react-native-community/netinfo";
 import { AppState, Linking } from "react-native";
 
-import { refreshInboxWidgets } from "@/modules/metis-shell";
+import { refreshInboxWidgets, setMailNotifications } from "@/modules/metis-shell";
 
 import { log } from "./log";
+import { readSettings } from "./settings";
 import { handleLink, reconnectOrRefresh, reopenServerPage, route, setNetworkOnline } from "./shell";
 import { checkForUpdatesIfDue } from "./update";
 
@@ -19,6 +20,7 @@ export function startShell() {
     return;
   }
   started = true;
+  setMailNotifications(readSettings().mailNotifications);
 
   addEventListener((state) => {
     setNetworkOnline(state.isConnected !== false);

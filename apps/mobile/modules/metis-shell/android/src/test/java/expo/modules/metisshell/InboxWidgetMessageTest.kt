@@ -48,4 +48,18 @@ class InboxWidgetMessageTest {
       assertNull(key, resolveWidgetLabel(key, emptyMap()))
     }
   }
+
+  @Test fun notifiesOnlyUnreadMailThatArrivedAfterTheLastUpdate() {
+    val previous = InboxSeen(setOf("a", "b"), 200, true)
+    val rows = listOf(
+      Triple("new", true, 400L as Long?),
+      Triple("read", false, 390L as Long?),
+      Triple("a", true, 300L as Long?),
+      Triple("slid-in", true, 100L as Long?),
+      Triple("undated", true, null as Long?),
+    )
+    assertEquals(listOf("new"), newMail(previous, rows))
+    assertEquals(listOf("new", "slid-in"), newMail(InboxSeen(setOf("a", "b"), 200, false), rows))
+    assertEquals(emptyList<String>(), newMail(null, rows))
+  }
 }

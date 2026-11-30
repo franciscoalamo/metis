@@ -8,6 +8,7 @@ import {
   clearCache as clearWebCache,
   clearInboxWidgets,
   rememberWidgetMailbox,
+  setMailNotifications,
 } from "@/modules/metis-shell";
 
 import {
@@ -281,6 +282,9 @@ export function updateSettings(patch: Partial<Settings>): Settings {
   const previous = readSettings();
   const next = writeSettings(patch);
   if (previous.restoreLastPage && !next.restoreLastPage) writeLastPath(null);
+  if (previous.mailNotifications !== next.mailNotifications) {
+    setMailNotifications(next.mailNotifications);
+  }
   useShell.setState({ settings: next });
   return next;
 }
@@ -300,5 +304,6 @@ export async function resetApp() {
   resetStore();
   lastServerPath = null;
   useShell.setState({ settings: DEFAULT_SETTINGS });
+  setMailNotifications(DEFAULT_SETTINGS.mailNotifications);
   showLocal("setup");
 }

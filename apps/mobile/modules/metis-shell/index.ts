@@ -7,6 +7,7 @@ declare class MetisShellModule extends NativeModule {
   rememberWidgetMailbox(server: string, workspaceSlug: string, mailboxSlug: string): void;
   clearInboxWidgets(): void;
   refreshInboxWidgets(): void;
+  setMailNotifications(enabled: boolean): void;
 }
 
 const MetisShell = requireNativeModule<MetisShellModule>("MetisShell");
@@ -35,4 +36,8 @@ export function clearInboxWidgets(): void {
 
 export function refreshInboxWidgets(): void {
   if (Platform.OS === "android") MetisShell.refreshInboxWidgets();
+}
+
+export function setMailNotifications(enabled: boolean): void {
+  if (Platform.OS === "android") MetisShell.setMailNotifications(enabled);
 }
