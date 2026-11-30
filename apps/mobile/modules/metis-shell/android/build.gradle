@@ -7,6 +7,7 @@ group = 'expo.modules.metisshell'
 version = '0.1.0'
 
 dependencies {
+  implementation 'androidx.core:core:1.13.1'
   testImplementation 'junit:junit:4.13.2'
 }
 

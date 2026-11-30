@@ -35,6 +35,11 @@ class MetisShellModule : Module() {
       }
     }
 
+    AsyncFunction("installUpdate") { url: String, sha256: String ->
+      val context = appContext.reactContext ?: throw IllegalStateException("no app context")
+      AppUpdater.install(context, appContext.currentActivity, url, sha256)
+    }
+
     AsyncFunction("clearStorageData") { promise: Promise ->
       appContext.reactContext?.let { InboxWidgetStore.clear(it) }
       val cookies = CookieManager.getInstance()

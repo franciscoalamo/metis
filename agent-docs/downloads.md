@@ -113,6 +113,8 @@ So the Apple silicon build is `https://downloads.trymetis.email/desktop/latest/m
   - Notarization follows from `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`.
 - **The APK is re-signed after Gradle.** `expo prebuild` generates a release build type signed with the debug key; `apksigner` replaces that signature with the release key. Gradle builds only the three ABIs in the table (`reactNativeArchitectures`).
 
+- **A fork can publish its APK on its own GitHub releases.** With the repository variable `MOBILE_UPDATE_REPO` equal to the repository, `mobile.yml` builds the app with `METIS_UPDATE_REPO` set ([mobile.md](mobile.md)) and `publish` attaches the signed APK to the release; `play` runs only with `PLAY_SERVICE_ACCOUNT` set, and the R2 upload only with `DOWNLOADS_R2_BUCKET`.
+
 ## Deliberate limits
 
 - **No iPhone or iPad download.** iOS installs only from the App Store or TestFlight.
