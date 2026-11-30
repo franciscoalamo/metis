@@ -4,6 +4,7 @@ import { ORPCError } from "@orpc/server";
 import { sanitizeError } from "@/lib/errors/sanitize-error";
 import { cacheAnalysis, getCachedAnalysis } from "@/mail/cache";
 import { draftApology, draftStanceReply, rewriteText } from "@/mail/compose-ai";
+import { notificationPreviews } from "@/mail/notification-preview";
 import { type MailSession, policyForMailbox, scopeMessage } from "@/mail/session";
 import { generateSmartReplies } from "@/mail/smart-replies";
 import { cachedSummaryCards, summarizeThread } from "@/mail/thread-summary";
@@ -16,6 +17,8 @@ import { mailSession } from "../middlewares/mail-session";
 import {
   analysisResultSchema,
   analyzePhishingInputSchema,
+  notificationPreviewsInputSchema,
+  notificationPreviewsOutputSchema,
   draftApologyInputSchema,
   draftReplyOutputSchema,
   draftStanceInputSchema,
@@ -64,6 +67,20 @@ function forViewer(analysis: AnalysisResult) {
 }
 
 export const aiRouter = {
+  notificationPreviews: mailSession(notificationPreviewsInputSchema)
+    .output(notificationPreviewsOutputSchema)
+    .handler(async ({ input, context }) => {
+      const { mail } = context;
+      for (const item of input.items) requireAi(mail, item.id);
+      await rateLimitOrThrow(mail.userId, RATE_LIMITS.notificationPreviews);
+      try {
+        return { items: await notificationPreviews(mail, input.items) };
+      } catch (err) {
+        if (err instanceof RateLimitedError) throw err;
+        throw new ORPCError("BAD_GATEWAY", { cause: err });
+      }
+    }),
+
   analyzePhishing: mailSession(analyzePhishingInputSchema)
     .output(analysisResultSchema)
     .handler(async ({ input, context }) => {

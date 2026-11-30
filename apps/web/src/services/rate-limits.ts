@@ -37,6 +37,7 @@ export const RATE_LIMITS = {
   threadSummary: { scope: "thread-summary", limit: 30, windowSec: MINUTE },
   phishingAnalyze: { scope: "phishing-analyze", limit: 30, windowSec: MINUTE },
   smartReplies: { scope: "smart-replies", limit: 30, windowSec: MINUTE },
+  notificationPreviews: { scope: "notification-previews", limit: 30, windowSec: MINUTE },
   draftApology: { scope: "draft-apology", limit: 30, windowSec: MINUTE },
   draftStance: { scope: "draft-stance", limit: 30, windowSec: MINUTE },
   rewriteText: { scope: "rewrite-text", limit: 30, windowSec: MINUTE },

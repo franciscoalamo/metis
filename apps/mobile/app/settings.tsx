@@ -206,8 +206,8 @@ export default function SettingsScreen() {
             ) : null}
             {Platform.OS === "android" ? (
               <Row
-                title="New mail notifications"
-                description="Notifies you about new mail in the mailboxes your inbox widgets show."
+                title="Important mail notifications"
+                description="AI summarizes important new mail in the mailboxes your inbox widgets show."
               >
                 <Switch
                   checked={settings.mailNotifications}

@@ -2839,6 +2839,25 @@ export const classifyResultSchema = z.object({
   ),
 });
 
+export const notificationPreviewsInputSchema = mailboxScopeSchema.extend({
+  items: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        sender: z.string().max(256),
+        subject: z.string().max(512),
+        snippet: z.string().max(1000),
+        label: z.string().max(100).optional(),
+      }),
+    )
+    .min(1)
+    .max(5),
+});
+
+export const notificationPreviewsOutputSchema = z.object({
+  items: z.array(z.object({ id: z.string(), notify: z.boolean(), summary: z.string() })),
+});
+
 export const setOnMessageInputSchema = mailboxScopeSchema.extend({
   id: z.string().min(1),
   label: z.string().min(1),

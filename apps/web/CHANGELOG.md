@@ -8,6 +8,7 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ### Added
 
+- Android new-mail notifications can request an AI importance decision and a short Spanish summary before showing an alert.
 - Email links from the Android inbox widget open the selected message directly in its mailbox.
 - Apps can follow an inbox as it changes: the server tells a connected Android inbox widget when mail arrives, is deleted or is read, at once for IMAP mailboxes and within seconds for Gmail, Outlook and the other providers.
 

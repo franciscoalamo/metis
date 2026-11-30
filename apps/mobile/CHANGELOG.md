@@ -14,6 +14,7 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ### Changed
 
+- Android new-mail notifications now show a short AI summary only for messages that need attention, suppressing routine automated mail and promotions.
 - Android inbox widgets update without refresh controls or loading text and preserve the last successful update time.
 - Android inbox widgets show each message's exact local date and time and its saved tag, including custom tags.
 - **Clear cache** in Settings also resets light or dark mode, layouts, views, hidden calendars and recent searches. You stay signed in.

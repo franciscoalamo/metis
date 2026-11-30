@@ -46,7 +46,7 @@ While a configured widget exists, a foreground service (`InboxWidgetLive`) keeps
 
 ### New mail notifications
 
-Turn on **New mail notifications** in the app's Settings (Android only, off by default); Android asks for the notification permission. Each new unread message in a widget's mailbox then gets a notification with its sender, subject and preview, and tapping it opens the message. The first update after the app starts only records what is already there.
+Turn on **New mail notifications** in the app's Settings (Android only, off by default); Android asks for the notification permission. The server uses its configured AI model to decide which new unread messages merit an alert and writes a short Spanish summary for each. Promotions, newsletters and routine automated messages stay quiet; security, financial and personal matters needing attention can alert. Tapping an alert opens the message. The first update after the app starts only records what is already there. Notifications require a server build with `ai.notificationPreviews` and AI enabled for the mailbox; if the AI request fails, no alert is shown.
 
 With notifications on, the app keeps listening while the screen is off. Android suspends network access for idle apps, so a notification can arrive late (at the next maintenance window, or when you pick up the phone) unless Metis Suite is exempt from battery optimization. Notifications cover only mailboxes shown by a widget.
 

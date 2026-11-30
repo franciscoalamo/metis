@@ -1,5 +1,6 @@
 export const AI_USAGE_FEATURES = [
   "thread-summary",
+  "notification-preview",
   "smart-replies",
   "draft-reply",
   "classify",
@@ -18,6 +19,7 @@ export type AiUsageFeature = (typeof AI_USAGE_FEATURES)[number];
 
 export const AI_USAGE_FEATURE_LABELS: Record<AiUsageFeature, string> = {
   "thread-summary": "Thread summary",
+  "notification-preview": "Notification preview",
   "smart-replies": "Smart replies",
   "draft-reply": "Draft reply",
   classify: "Classify",
