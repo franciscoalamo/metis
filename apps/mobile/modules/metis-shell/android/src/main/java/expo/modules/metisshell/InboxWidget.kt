@@ -124,7 +124,7 @@ class InboxWidget : AppWidgetProvider() {
 
     private fun views(context: Context, id: Int, scope: InboxScope?, snapshot: InboxSnapshot?): RemoteViews {
       val views = RemoteViews(context.packageName, R.layout.metis_inbox_widget)
-      views.setTextViewText(R.id.metis_widget_account, scope?.label() ?: context.getString(R.string.metis_widget_choose))
+      views.setTextViewText(R.id.metis_widget_account, scope?.let { InboxWidgetData.title(it) } ?: context.getString(R.string.metis_widget_choose))
       views.setTextViewText(R.id.metis_widget_status, InboxWidgetData.status(context, id, snapshot))
       val configure = Intent(context, InboxWidgetConfigureActivity::class.java)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)

@@ -28,7 +28,7 @@ class InboxWidgetConfigureActivity : Activity() {
           finish()
         }
     } else {
-      dialog.setItems(choices.map { "${it.label()}\n${it.server}" }.toTypedArray()) { _, index ->
+      dialog.setItems(choices.map { "${InboxWidgetData.title(it)}\n${it.server}" }.toTypedArray()) { _, index ->
         val scope = choices[index]
         synchronized(InboxWidgetStore) {
           if (InboxWidgetStore.choices(this).contains(scope)) {

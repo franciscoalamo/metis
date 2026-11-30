@@ -87,6 +87,15 @@ function showLoading(status: LoadingStatus) {
   setScreen({ kind: "loading", status });
 }
 
+let inPlace: ((pathname: string) => boolean) | null = null;
+
+export function setInPlaceNavigator(navigate: (pathname: string) => boolean) {
+  inPlace = navigate;
+  return () => {
+    if (inPlace === navigate) inPlace = null;
+  };
+}
+
 export function showServer(pathname: string) {
   const server = readServer();
   if (!server) {
@@ -204,6 +213,11 @@ export async function handleLink(raw: string, source: string): Promise<boolean> 
   if (!link || !server) return false;
 
   if (link.kind === "open") {
+    const { screen } = useShell.getState();
+    if (screen.kind === "server" && inPlace?.(link.path)) {
+      log("opening server page in place", { path: link.path.split("?")[0] });
+      return true;
+    }
     showServer(link.path);
     return true;
   }

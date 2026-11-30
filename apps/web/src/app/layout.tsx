@@ -12,6 +12,7 @@ import { themeStyleHref } from "@/theme/active";
 import { resolveActiveTheme } from "@/theme/resolve";
 import { platformPolicy } from "@/workspace/policy";
 
+import { NativeOpen } from "./_components/native-open";
 import { QueryProvider } from "./_components/query-provider";
 import { ThemeProvider } from "./_components/theme-provider";
 
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <PlatformPolicyProvider policy={platformPolicy()}>
               {children}
               <Toaster position="bottom-center" richColors />
+              <NativeOpen />
             </PlatformPolicyProvider>
           </QueryProvider>
         </ThemeProvider>

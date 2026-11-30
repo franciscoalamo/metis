@@ -27,6 +27,24 @@ internal object InboxWidgetData {
   const val LIMIT = 25
   private val snapshots = HashMap<Int, InboxSnapshot>()
   private val reset = HashSet<Int>()
+  private val titles = HashMap<InboxScope, String>()
+
+  fun title(scope: InboxScope): String = synchronized(InboxWidgetStore) { titles[scope] } ?: scope.label()
+
+  private fun loadTitle(scope: InboxScope, current: () -> Boolean) {
+    if (synchronized(InboxWidgetStore) { scope in titles }) return
+    try {
+      val workspaces = fetch(scope, current, "workspaces/list").getJSONArray("workspaces")
+      val workspace = (0 until workspaces.length()).map { workspaces.getJSONObject(it) }
+        .firstOrNull { it.optString("slug") == scope.workspaceSlug }?.optString("name")?.ifBlank { null } ?: return
+      val mailbox = if (scope.mailboxSlug == "all") "All mailboxes" else {
+        val mailboxes = fetch(scope, current, "workspaceMailboxes/list").getJSONArray("mailboxes")
+        (0 until mailboxes.length()).map { mailboxes.getJSONObject(it) }
+          .firstOrNull { it.optString("slug") == scope.mailboxSlug }?.optString("email")?.ifBlank { null } ?: scope.mailboxSlug
+      }
+      synchronized(InboxWidgetStore) { if (current()) titles[scope] = "$workspace / $mailbox" }
+    } catch (_: Exception) {}
+  }
 
   fun snapshot(context: Context, id: Int): InboxSnapshot? = synchronized(InboxWidgetStore) {
     snapshots[id]?.takeIf { it.config == InboxWidgetStore.config(context, id) }
@@ -37,7 +55,10 @@ internal object InboxWidgetData {
     reset.add(id)
   }
 
-  fun clear() = synchronized(InboxWidgetStore) { snapshots.clear() }
+  fun clear() = synchronized(InboxWidgetStore) {
+    snapshots.clear()
+    titles.clear()
+  }
 
   fun takeReset(id: Int): Boolean = synchronized(InboxWidgetStore) { reset.remove(id) }
 
@@ -56,6 +77,7 @@ internal object InboxWidgetData {
       rows = List(minOf(emails.length(), LIMIT)) { emails.getJSONObject(it) }
       val errors = response.optJSONArray("mailboxErrors")
       failed = (0 until (errors?.length() ?: 0)).mapNotNull { errors?.optJSONObject(it)?.optString("mailboxId") }.toSet()
+      loadTitle(scope, current)
       if ((errors?.length() ?: 0) > 0) warning = context.getString(R.string.metis_widget_partial)
       if (rows.isNotEmpty()) {
         try {
