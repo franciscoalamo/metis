@@ -70,6 +70,7 @@ jobs:
           if-no-files-found: error
 
       - name: Sign with the release key
+        if: github.event_name == 'release'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -90,12 +91,14 @@ jobs:
           rm "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'release'
         with:
           name: mobile-universal-linux-android
           path: out/*
           if-no-files-found: error
 
       - name: Build the release bundle with the Play upload key
+        if: github.event_name == 'release'
         working-directory: apps/mobile/android
         env:
           PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
@@ -121,6 +124,7 @@ jobs:
           cp "$bundle" "$GITHUB_WORKSPACE/play/metis-suite.aab"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'release'
         with:
           name: play-bundle
           path: play/metis-suite.aab
