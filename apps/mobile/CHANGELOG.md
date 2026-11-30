@@ -20,6 +20,7 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ### Fixed
 
+- Opening the app from a link while it is closed but still running in the background opens that link instead of the last page.
 - Android inbox widgets avoid a refresh lockup when the app resumes.
 
 ## Releases

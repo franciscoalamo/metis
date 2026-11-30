@@ -4,13 +4,20 @@ import { AppState, Linking } from "react-native";
 import { refreshInboxWidgets } from "@/modules/metis-shell";
 
 import { log } from "./log";
-import { handleLink, reconnectOrRefresh, route, setNetworkOnline } from "./shell";
+import { handleLink, reconnectOrRefresh, reopenServerPage, route, setNetworkOnline } from "./shell";
 import { checkForUpdatesIfDue } from "./update";
 
 let started = false;
 
 export function startShell() {
-  if (started) return;
+  if (started) {
+    void Linking.getInitialURL().then((link) => {
+      log("app reopened", { launchedWithLink: Boolean(link) });
+      if (link) void handleLink(link, "reopen");
+      else reopenServerPage();
+    });
+    return;
+  }
   started = true;
 
   addEventListener((state) => {

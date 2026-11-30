@@ -97,6 +97,13 @@ export function showServer(pathname: string) {
   setScreen({ kind: "server", url: `${server}${pathname}`, load: loads });
 }
 
+export function reopenServerPage() {
+  const screen = useShell.getState().screen;
+  if (screen.kind !== "server" || !lastServerPath) return;
+  if (screen.url === `${readServer()}${lastServerPath}`) return;
+  showServer(lastServerPath);
+}
+
 function startPath(): string {
   if (!readSettings().restoreLastPage) return HOME_PATH;
   return readLastPath() ?? HOME_PATH;

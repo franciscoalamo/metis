@@ -31,7 +31,7 @@ Rebuild and install the Android app after changing the native module; a Metro re
 
 The resizable widget shows up to 25 inbox messages with sender, subject, preview, exact date and time, unread indicators and saved Metis tags, including custom tags. Dates use the phone's locale, timezone and 12/24-hour preference. Tags use their display names and color markers; messages without an assigned tag have no tag row. Tap the title to open the inbox or a message to open it. The widget updates as mail arrives (see Live updates below); Android's own schedule, about every 30 minutes and deferrable to save battery, and returning to the app remain as the fallback. Opening a message requires a server release with widget message-link support; older servers open the inbox instead.
 
-Updates run without a refresh icon, spinner or loading text. The footer keeps the last successful update time, including while a new update is in progress. Dragging scrolls and overscrolls the message list; Android's RemoteViews widgets expose no custom pull-to-refresh callback, so dragging does not request new mail.
+Updates run without a refresh icon, spinner or loading text. The footer shows the time of the update that produced the list on screen, and keeps it while a new update is in progress. Dragging scrolls and overscrolls the message list; Android's RemoteViews widgets expose no custom pull-to-refresh callback, so dragging does not request new mail.
 
 ### Live updates
 
@@ -46,6 +46,6 @@ While a configured widget exists, a foreground service (`InboxWidgetLive`) keeps
 
 To check it on a device: `adb shell dumpsys activity services email.trymetis.suite | grep InboxWidgetLive` shows the running service; deliver a message to the widget's mailbox with the screen on and the list updates within a few seconds.
 
-Email previews are visible to anyone who can see your home screen. Metis keeps widget messages in memory, but the Android launcher owns the displayed widget views. Signing out, resetting, or switching servers clears the widgets; choose a mailbox again after signing in. A failed mail refresh removes the old message list and shows an error rather than an out-of-date inbox. If only tags cannot be loaded, mail remains visible with a tag warning.
+Email previews are visible to anyone who can see your home screen. Metis keeps widget messages in memory, but the Android launcher owns the displayed widget views. Signing out, resetting, or switching servers clears the widgets; choose a mailbox again after signing in. A failed mail refresh removes the old message list and shows an error rather than an out-of-date inbox. If only tags, or only some mailboxes of All mailboxes, cannot be loaded, mail remains visible and the footer adds a warning after the update time.
 
 For a device check, add two widgets with different mailboxes, scroll and resize them, switch light/dark mode, and tap a message in each. Verify returning to the app updates read state, then test an offline update, sign-out while an update is in flight, server switching, and re-adding a widget after signing in.

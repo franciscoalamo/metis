@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateUtils
@@ -15,6 +16,9 @@ import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 data class InboxScope(val server: String, val workspaceSlug: String, val mailboxSlug: String) {
   fun json() = JSONObject().put("server", server).put("workspaceSlug", workspaceSlug).put("mailboxSlug", mailboxSlug)
@@ -44,6 +48,7 @@ object InboxWidgetStore {
   @Synchronized fun configure(context: Context, id: Int, scope: InboxScope) {
     prefs(context).edit().putString("widget.$id", scope.json().put("revision", UUID.randomUUID().toString()).toString())
       .remove("updated.$id").apply()
+    InboxWidgetData.forget(id)
     InboxWidgetLive.sync(context)
   }
 
@@ -69,11 +74,13 @@ object InboxWidgetStore {
 
   @Synchronized fun remove(context: Context, id: Int) {
     prefs(context).edit().remove("widget.$id").remove("updated.$id").apply()
+    InboxWidgetData.forget(id)
     InboxWidgetLive.sync(context)
   }
 
   @Synchronized fun clear(context: Context) {
     prefs(context).edit().clear().commit()
+    InboxWidgetData.clear()
     InboxWidget.refreshAll(context)
     InboxWidgetLive.sync(context)
   }
@@ -81,7 +88,13 @@ object InboxWidgetStore {
 
 class InboxWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-    ids.forEach { refresh(context, it) }
+    val pending = goAsync()
+    val finished = AtomicBoolean(false)
+    val left = AtomicInteger(ids.size)
+    val finish = Runnable { if (finished.compareAndSet(false, true)) pending.finish() }
+    Handler(Looper.getMainLooper()).postDelayed(finish, RECEIVER_HOLD_MS)
+    if (ids.isEmpty()) finish.run()
+    ids.forEach { id -> refresh(context, id) { if (left.decrementAndGet() == 0) finish.run() } }
     InboxWidgetLive.sync(context)
   }
 
@@ -106,10 +119,10 @@ class InboxWidget : AppWidgetProvider() {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     }
 
-    fun views(context: Context, id: Int, scope: InboxScope?): RemoteViews {
+    private fun views(context: Context, id: Int, scope: InboxScope?, snapshot: InboxSnapshot?): RemoteViews {
       val views = RemoteViews(context.packageName, R.layout.metis_inbox_widget)
       views.setTextViewText(R.id.metis_widget_account, scope?.label() ?: context.getString(R.string.metis_widget_choose))
-      views.setTextViewText(R.id.metis_widget_status, InboxWidgetStore.lastUpdated(context, id))
+      views.setTextViewText(R.id.metis_widget_status, InboxWidgetData.status(context, id, snapshot))
       val configure = Intent(context, InboxWidgetConfigureActivity::class.java)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         .setData(Uri.parse("metis-widget://configure/$id"))
@@ -118,11 +131,18 @@ class InboxWidget : AppWidgetProvider() {
       views.setOnClickPendingIntent(R.id.metis_widget_empty, configurePending)
       views.setOnClickPendingIntent(R.id.metis_widget_title, PendingIntent.getActivity(context, id,
         openIntent(context, scope?.path() ?: "/w"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-      val revision = InboxWidgetStore.config(context, id)?.let { JSONObject(it).getString("revision") } ?: ""
-      val adapter = Intent(context, InboxWidgetService::class.java)
-        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-        .setData(Uri.parse("metis-widget://list/$id").buildUpon().appendQueryParameter("revision", revision).build())
-      views.setRemoteAdapter(R.id.metis_widget_list, adapter)
+      if (Build.VERSION.SDK_INT >= 31) {
+        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(false).setViewTypeCount(1)
+        snapshot?.rows?.indices?.forEach { items.addItem(it.toLong(), InboxWidgetData.row(context, snapshot, it)) }
+        views.setRemoteAdapter(R.id.metis_widget_list, items.build())
+      } else {
+        val revision = InboxWidgetStore.config(context, id)?.let { JSONObject(it).getString("revision") } ?: ""
+        val adapter = Intent(context, InboxWidgetService::class.java)
+          .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+          .setData(Uri.parse("metis-widget://list/$id").buildUpon().appendQueryParameter("revision", revision).build())
+        @Suppress("DEPRECATION")
+        views.setRemoteAdapter(R.id.metis_widget_list, adapter)
+      }
       views.setEmptyView(R.id.metis_widget_list, R.id.metis_widget_empty)
       val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
       if (launch != null) {
@@ -134,23 +154,60 @@ class InboxWidget : AppWidgetProvider() {
       }
       views.setViewVisibility(R.id.metis_widget_list, if (scope == null) View.GONE else View.VISIBLE)
       if (scope == null) views.setViewVisibility(R.id.metis_widget_empty, View.VISIBLE)
-      views.setTextViewText(R.id.metis_widget_empty, if (scope == null) context.getString(R.string.metis_widget_setup) else "")
+      views.setTextViewText(R.id.metis_widget_empty,
+        if (scope == null) context.getString(R.string.metis_widget_setup) else InboxWidgetData.empty(context, snapshot))
       return views
     }
 
-    fun refresh(context: Context, id: Int) {
-      if (Looper.myLooper() != Looper.getMainLooper()) {
-        Handler(Looper.getMainLooper()).post { refresh(context.applicationContext, id) }
-        return
-      }
+    private fun render(context: Context, id: Int) {
       synchronized(InboxWidgetStore) {
-        val config = InboxWidgetStore.config(context, id)
-        val scope = config?.let { InboxScope.parse(JSONObject(it)) }
+        val scope = InboxWidgetStore.scope(context, id)
         val manager = AppWidgetManager.getInstance(context)
-        val views = views(context, id, scope)
-        manager.updateAppWidget(id, views)
-        manager.notifyAppWidgetViewDataChanged(id, R.id.metis_widget_list)
+        manager.updateAppWidget(id, views(context, id, scope, InboxWidgetData.snapshot(context, id)))
+        if (Build.VERSION.SDK_INT < 31) {
+          @Suppress("DEPRECATION")
+          manager.notifyAppWidgetViewDataChanged(id, R.id.metis_widget_list)
+        }
       }
     }
+
+    fun footer(context: Context, id: Int) {
+      val snapshot = InboxWidgetData.snapshot(context, id) ?: return
+      val views = RemoteViews(context.packageName, R.layout.metis_inbox_widget)
+      views.setTextViewText(R.id.metis_widget_status, InboxWidgetData.status(context, id, snapshot))
+      views.setTextViewText(R.id.metis_widget_empty, InboxWidgetData.empty(context, snapshot))
+      AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(id, views)
+    }
+
+    fun refresh(context: Context, id: Int, done: () -> Unit = {}) {
+      val app = context.applicationContext
+      val main = Handler(Looper.getMainLooper())
+      val configured = InboxWidgetStore.config(app, id) != null
+      if (InboxWidgetData.takeReset(id) || !configured) main.post { render(app, id) }
+      if (!configured) {
+        done()
+        return
+      }
+      synchronized(queued) {
+        if (!queued.add(id)) {
+          done()
+          return
+        }
+      }
+      loader.execute {
+        synchronized(queued) { queued.remove(id) }
+        try {
+          InboxWidgetData.load(app, id)
+        } catch (_: Exception) {}
+        main.post {
+          render(app, id)
+          done()
+        }
+      }
+    }
+
+    private const val RECEIVER_HOLD_MS = 8_000L
+    private val loader = Executors.newSingleThreadExecutor()
+    private val queued = HashSet<Int>()
   }
 }
