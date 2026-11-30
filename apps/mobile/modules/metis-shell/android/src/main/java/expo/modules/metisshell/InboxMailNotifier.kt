@@ -8,13 +8,21 @@ import android.content.Context
 import android.os.Build
 import org.json.JSONObject
 
-internal class InboxSeen(val ids: Set<String>, val oldest: Long, val full: Boolean)
+internal class InboxSeen(
+  val ids: Set<String>,
+  val oldest: Long,
+  val full: Boolean,
+  val failed: Set<String> = emptySet(),
+)
 
-internal fun newMail(previous: InboxSeen?, rows: List<Triple<String, Boolean, Long?>>): List<String> {
+internal class InboxRow(val id: String, val unread: Boolean, val date: Long?, val mailbox: String = "")
+
+internal fun newMail(previous: InboxSeen?, rows: List<InboxRow>): List<String> {
   if (previous == null) return emptyList()
-  return rows.filter { (id, unread, date) ->
-    unread && id !in previous.ids && date != null && (!previous.full || date > previous.oldest)
-  }.map { it.first }
+  return rows.filter { row ->
+    row.unread && row.id !in previous.ids && row.date != null && (!previous.full || row.date > previous.oldest) &&
+      row.mailbox !in previous.failed
+  }.map { it.id }
 }
 
 internal object InboxMailNotifier {
@@ -44,6 +52,10 @@ internal object InboxMailNotifier {
     cancel(context)
   }
 
+  fun prune(shown: Set<InboxScope>) = synchronized(this) {
+    seen.keys.retainAll(shown)
+  }
+
   private fun cancel(context: Context) {
     val manager = context.getSystemService(NotificationManager::class.java)
     if (Build.VERSION.SDK_INT >= 23) {
@@ -55,13 +67,15 @@ internal object InboxMailNotifier {
     if (snapshot.error != null) return
     val scope = InboxScope.parse(JSONObject(snapshot.config))
     val rows = snapshot.rows.map { email ->
-      Triple(email.getString("id"), !email.optBoolean("isRead", true), parseWidgetMessageDate(email.optString("date"))?.time)
+      InboxRow(email.getString("id"), !email.optBoolean("isRead", true),
+        parseWidgetMessageDate(email.optString("date"))?.time, email.optString("mailboxId"))
     }
     val fresh: List<JSONObject>
     synchronized(this) {
-      val ids = newMail(seen[scope], rows).toSet()
-      seen[scope] = InboxSeen(rows.map { it.first }.toSet(), rows.mapNotNull { it.third }.minOrNull() ?: 0L,
-        rows.size >= InboxWidgetData.LIMIT)
+      val previous = seen[scope]
+      val ids = newMail(previous, rows).toSet()
+      seen[scope] = InboxSeen(rows.map { it.id }.toSet(), rows.mapNotNull { it.date }.minOrNull() ?: 0L,
+        rows.size >= InboxWidgetData.LIMIT, snapshot.failed)
       fresh = snapshot.rows.filter { it.getString("id") in ids }.filter { email ->
         val key = "${email.optString("date")}|${email.optString("from")}|${email.optString("subject")}"
         recent.add(key).also { while (recent.size > RECENT) recent.remove(recent.first()) }

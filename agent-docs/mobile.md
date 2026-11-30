@@ -50,7 +50,8 @@ See also [AGENTS.md](../AGENTS.md), [desktop.md](desktop.md), [downloads.md](dow
   - The service runs only while a configured widget exists: `InboxWidgetStore` syncs it on configure, delete and clear, the module on start and resume, and `InboxWidgetBootReceiver` after a reboot or an app update.
   - Its type is `specialUse`, because `dataSync` is time-limited per day; its notification channel has minimum importance and the app never asks for the notification permission.
 - **New mail notifications come from the widget's own reads, for the mailboxes the widgets show** (`InboxMailNotifier.onSnapshot`, called by `InboxWidgetData.load`), behind the **New mail notifications** setting, which is off by default and asks for the notification permission when turned on.
-  - A message notifies when it is unread, was absent from that mailbox's previous read and is not an older message that slid into the list after a deletion (`newMail`); the first read after a process start only sets the baseline.
+  - A message notifies when it is unread, was absent from that mailbox's previous read and is not an older message that slid into the list after a deletion (`newMail`); the first read after a process start, or after a widget starts showing a mailbox no widget showed, only sets the baseline.
+  - In `all`, mail from a mailbox the previous read could not reach stays quiet for one read, so a mailbox that comes back does not announce its older unread mail.
   - The same message seen through two scopes (a mailbox and `all`) notifies once. Tapping a notification opens the message through the same link as a widget row.
   - With the setting on, the streams stay open while the screen is off; `InboxMailNotifier` keeps its setting in its own preferences file, so sign-out clears the baseline and the shown notifications but not the choice.
 - **Sign-out, server change and reset call `clearStorageData()`, so they work with the server unreachable**, as on the desktop.

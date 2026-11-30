@@ -20,6 +20,7 @@ internal class InboxSnapshot(
   val labels: Map<String, WidgetLabel>,
   val warning: String?,
   val error: String?,
+  val failed: Set<String>,
 )
 
 internal object InboxWidgetData {
@@ -48,11 +49,14 @@ internal object InboxWidgetData {
     var labels = emptyMap<String, WidgetLabel>()
     var warning: String? = null
     var error: String? = null
+    var failed = emptySet<String>()
     try {
       val response = fetch(scope, current, "mail/messages/list", JSONObject().put("folder", "inbox").put("limit", LIMIT))
       val emails = response.getJSONArray("emails")
       rows = List(minOf(emails.length(), LIMIT)) { emails.getJSONObject(it) }
-      if ((response.optJSONArray("mailboxErrors")?.length() ?: 0) > 0) warning = context.getString(R.string.metis_widget_partial)
+      val errors = response.optJSONArray("mailboxErrors")
+      failed = (0 until (errors?.length() ?: 0)).mapNotNull { errors?.optJSONObject(it)?.optString("mailboxId") }.toSet()
+      if ((errors?.length() ?: 0) > 0) warning = context.getString(R.string.metis_widget_partial)
       if (rows.isNotEmpty()) {
         try {
           val assigned = fetch(scope, current, "mail/labels/getMap").getJSONObject("labels")
@@ -85,7 +89,7 @@ internal object InboxWidgetData {
     }
     synchronized(InboxWidgetStore) {
       if (!current()) return null
-      val snapshot = InboxSnapshot(requested, rows, labels, warning, error)
+      val snapshot = InboxSnapshot(requested, rows, labels, warning, error, failed)
       snapshots[id] = snapshot
       if (error == null) InboxWidgetStore.recordUpdate(context, id)
       InboxMailNotifier.onSnapshot(context, snapshot)

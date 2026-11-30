@@ -49,6 +49,7 @@ object InboxWidgetStore {
     prefs(context).edit().putString("widget.$id", scope.json().put("revision", UUID.randomUUID().toString()).toString())
       .remove("updated.$id").apply()
     InboxWidgetData.forget(id)
+    InboxMailNotifier.prune(scopes(context))
     InboxWidgetLive.sync(context)
   }
 
@@ -75,6 +76,7 @@ object InboxWidgetStore {
   @Synchronized fun remove(context: Context, id: Int) {
     prefs(context).edit().remove("widget.$id").remove("updated.$id").apply()
     InboxWidgetData.forget(id)
+    InboxMailNotifier.prune(scopes(context))
     InboxWidgetLive.sync(context)
   }
 

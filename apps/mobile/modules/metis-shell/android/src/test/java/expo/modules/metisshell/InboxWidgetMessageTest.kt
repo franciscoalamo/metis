@@ -52,14 +52,20 @@ class InboxWidgetMessageTest {
   @Test fun notifiesOnlyUnreadMailThatArrivedAfterTheLastUpdate() {
     val previous = InboxSeen(setOf("a", "b"), 200, true)
     val rows = listOf(
-      Triple("new", true, 400L as Long?),
-      Triple("read", false, 390L as Long?),
-      Triple("a", true, 300L as Long?),
-      Triple("slid-in", true, 100L as Long?),
-      Triple("undated", true, null as Long?),
+      InboxRow("new", true, 400L),
+      InboxRow("read", false, 390L),
+      InboxRow("a", true, 300L),
+      InboxRow("slid-in", true, 100L),
+      InboxRow("undated", true, null),
     )
     assertEquals(listOf("new"), newMail(previous, rows))
     assertEquals(listOf("new", "slid-in"), newMail(InboxSeen(setOf("a", "b"), 200, false), rows))
     assertEquals(emptyList<String>(), newMail(null, rows))
+  }
+
+  @Test fun staysQuietAboutAMailboxThatCouldNotBeReadLastTime() {
+    val previous = InboxSeen(setOf("a"), 100, false, setOf("gmail"))
+    val rows = listOf(InboxRow("back", true, 300L, "gmail"), InboxRow("new", true, 400L, "imap"))
+    assertEquals(listOf("new"), newMail(previous, rows))
   }
 }
