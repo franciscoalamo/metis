@@ -2519,6 +2519,7 @@ export const smartRepliesGenerationSchema = z.object({
 export const threadSummaryInputSchema = mailboxScopeSchema.extend({
   messageId: z.string().min(1),
   threadId: z.string().optional(),
+  retry: z.boolean().optional(),
 });
 
 export const threadSummaryOutputSchema = z.object({

@@ -44,6 +44,7 @@ import {
   HardDriveDownload,
   HeartHandshake,
   Loader2,
+  RotateCw,
   Mail,
   MailX,
   MessageCircleQuestion,
@@ -92,6 +93,7 @@ import {
 } from "@/hooks/use-email-detail";
 import { type MailPrivacy, useMailPrivacy, useRenderedEmail } from "@/hooks/use-mail-privacy";
 import { useReplyActions } from "@/hooks/use-reply-actions";
+import { useSeenOnce } from "@/hooks/use-seen-once";
 import { useMailboxScope } from "@/hooks/use-workspace-path";
 import { inOrder } from "@/lib/in-order";
 import { orpc, rpc } from "@/lib/orpc";
@@ -320,6 +322,7 @@ export function EmailDetail() {
     result: summary,
     loading: summaryLoading,
     error: summaryError,
+    retry: retrySummary,
   } = useThreadSummary(selectedEmail, aiEnabled);
   const attachments = useAttachments(selectedEmail?.id);
   const {
@@ -328,9 +331,10 @@ export function EmailDetail() {
     setExpanded: setExpandedThread,
   } = useThread(selectedEmail?.id, selectedEmail?.threadId);
   const threadBodies = useThreadBodies(selectedEmail?.id, expandedThread);
+  const [repliesSeen, quickRepliesRef] = useSeenOnce(selectedEmail?.id, !summaryLoading);
   const { replies: smartReplies, loading: smartRepliesLoading } = useSmartReplies(
     selectedEmail,
-    aiEnabled,
+    aiEnabled && repliesSeen,
   );
   const {
     methods: unsubMethods,
@@ -985,6 +989,7 @@ export function EmailDetail() {
               loading={summaryLoading}
               error={summaryError}
               result={summary}
+              onRetry={retrySummary}
               cleanUrl={cleanSummaryUrl}
               actions={{
                 snooze: handleSnooze,
@@ -1096,7 +1101,11 @@ export function EmailDetail() {
               />
 
               {aiEnabled && selectedEmail.folder !== "drafts" && (
-                <section aria-label="Quick replies" className="mt-6 flex flex-col gap-2.5">
+                <section
+                  ref={quickRepliesRef}
+                  aria-label="Quick replies"
+                  className="mt-6 flex flex-col gap-2.5"
+                >
                   {(smartRepliesLoading || smartReplies.length > 0) && (
                     <div
                       role="group"
@@ -1560,13 +1569,27 @@ function ThreadSummaryCard({
   result,
   actions,
   cleanUrl,
+  onRetry,
 }: {
   loading: boolean;
   error: string | null;
   result: ThreadSummaryOutput | null;
   cleanUrl?: (url: string) => string;
   actions: SummaryActions;
+  onRetry: () => void;
 }) {
+  const retryButton = (
+    <Button
+      variant="outline"
+      size="xs"
+      onClick={onRetry}
+      className="mt-2 border-destructive/30 bg-transparent text-destructive-text hover:bg-destructive/10"
+    >
+      <RotateCw className="size-3" />
+      Try again
+    </Button>
+  );
+
   if (loading) {
     return (
       <div className="my-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-[12px] bg-surface border-border text-faint">
@@ -1583,6 +1606,7 @@ function ThreadSummaryCard({
         <div className="min-w-0">
           <div>Couldn't summarize this thread.</div>
           <div className="mt-0.5 wrap-break-word text-[11px]">{error}</div>
+          {retryButton}
         </div>
       </div>
     );
@@ -1599,6 +1623,7 @@ function ThreadSummaryCard({
           <div className="mt-0.5 text-[11px]">
             It tries again when you open it after an hour, or when a new message arrives.
           </div>
+          {retryButton}
         </div>
       </div>
     );

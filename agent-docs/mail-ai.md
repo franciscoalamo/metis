@@ -49,6 +49,7 @@ See also [AGENTS.md](../AGENTS.md), [ai-agents.md](ai-agents.md), [mail.md](mail
 - **A failed decision call leaves only its own message unlabeled**, asked again on the next render, with no LLM fallback; the other calls still write their labels, unsure keys and usage.
 - **Summaries, phishing results and smart replies are kept in the browser for the session** (`staleTime: Infinity` in `src/hooks/use-email-detail.ts`), since each is keyed by message.
   - A rate-limited smart-replies call retries quietly after the wait; a rate-limited summary or phishing check shows its wait message and retries on its own after it (`retryWhenRateLimited`, `waitingOnRateLimit`).
+- **Smart replies load only once the Quick replies section scrolls into view and the summary is not loading** (`useSeenOnce` in `src/hooks/use-seen-once.ts`), so opening a message starts one model call, not two.
 - **A rate-limited `mail.labels.classify` batch is retried once its wait has passed** (`email-list.tsx`), and no other batch starts meanwhile; any other failure is not retried in that session.
 - **The LLM prompt and the decision options render the label names and descriptions from one table**, `LABEL_DESCRIPTIONS`.
 
@@ -84,6 +85,7 @@ See also [AGENTS.md](../AGENTS.md), [ai-agents.md](ai-agents.md), [mail.md](mail
   - `loadConversation` keeps one copy per `Message-ID`, preferring a labelled copy, so a thread listed mid-move with both copies never counts as a new message.
   - New messages `refine()` the cards in place, with a full rebuild after `REBUILD_AFTER` refinements.
   - A failed generation is cached too (`failedAt`, previous cards kept) and retried only after `FAILURE_RETRY_MS` or when the thread changes.
+  - **Try again** on the failure card calls `ai.threadSummary` with `retry: true`, which regenerates a failed summary at once; the rate limit still applies.
   - `ai.threadSummary` returns `failed` with the spec, so a failed generation with no previous cards shows "Couldn't summarize this thread." and when it is tried again, never "No summary for this email", which means the gate skipped it or no card fit.
 - **Summary gate (`decisionEnabled("summaryGate")`).** After the cache check, `gateSummary` makes one decision call over the messages about to be sent (each capped at `GATE_TEXT_MAX` chars): `worth`, plus one `card:<type>` question per card type other than `Summary`, worded from `CARD_DEFINITIONS`.
   - Below `GATE_WORTH_MIN`, a full build caches `{ cards: [], skipped: true }` without calling the summarizer.

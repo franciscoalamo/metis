@@ -171,7 +171,12 @@ export const aiRouter = {
       requireAi(mail, input.messageId);
 
       try {
-        const { spec, failed } = await summarizeThread(mail, input.messageId, input.threadId);
+        const { spec, failed } = await summarizeThread(
+          mail,
+          input.messageId,
+          input.threadId,
+          input.retry === true,
+        );
         return { spec, failed };
       } catch (err) {
         if (err instanceof RateLimitedError) throw err;
