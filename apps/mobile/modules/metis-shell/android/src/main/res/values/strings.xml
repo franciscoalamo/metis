@@ -1,0 +1,22 @@
+<resources>
+  <string name="metis_widget_name">Metis inbox</string>
+  <string name="metis_widget_description">Recent emails from a Metis mailbox</string>
+  <string name="metis_widget_title">Metis inbox</string>
+  <string name="metis_widget_choose">Choose a mailbox</string>
+  <string name="metis_widget_setup">Open a mailbox in Metis, then choose it here. Email previews will be visible on your home screen.</string>
+  <string name="metis_widget_open">Open Metis</string>
+  <string name="metis_widget_no_mail">Your inbox is empty</string>
+  <string name="metis_widget_updated">Updated</string>
+  <string name="metis_widget_partial">Some mailboxes are unavailable</string>
+  <string name="metis_widget_tags_unavailable">Tags unavailable</string>
+  <string name="metis_widget_signin">Sign in to Metis to see your inbox</string>
+  <string name="metis_widget_unavailable">Mailbox unavailable. Choose another mailbox.</string>
+  <string name="metis_widget_retry">Could not update. Open Metis to retry.</string>
+  <string name="metis_widget_no_subject">(No subject)</string>
+  <string name="metis_widget_live_channel">Inbox widget updates</string>
+  <string name="metis_widget_live_channel_description">Shown while Metis listens for new mail to keep the inbox widget current. You can hide this notification.</string>
+  <string name="metis_widget_live_title">Inbox widget</string>
+  <string name="metis_widget_live_text">Listening for new mail</string>
+  <string name="metis_mail_channel">New mail</string>
+  <string name="metis_mail_channel_description">Important new messages in the mailboxes your inbox widgets show.</string>
+</resources>

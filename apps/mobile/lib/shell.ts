@@ -4,7 +4,12 @@ import { fetch as fetchNetworkState } from "@react-native-community/netinfo";
 import { Alert, Linking } from "react-native";
 import { create } from "zustand";
 
-import { clearCache as clearWebCache } from "@/modules/metis-shell";
+import {
+  clearCache as clearWebCache,
+  clearInboxWidgets,
+  rememberWidgetMailbox,
+  setMailNotifications,
+} from "@/modules/metis-shell";
 
 import {
   beginLogin,
@@ -19,6 +24,7 @@ import { log, urlPath } from "./log";
 import { DEFAULT_SETTINGS, readSettings, writeSettings } from "./settings";
 import type { OfflineReason, Settings } from "./settings-types";
 import { readLastPath, readServer, resetStore, writeLastPath, writeServer } from "./store";
+import { widgetScope } from "./widget-scope";
 
 export const HOME_PATH = "/w";
 
@@ -70,6 +76,7 @@ export function showOffline(trigger: string) {
 }
 
 export function showLocal(page: "setup" | "signin", error: string | null = null) {
+  clearInboxWidgets();
   log("showing local screen", { page, error });
   setScreen(page === "setup" ? { kind: "setup" } : { kind: "signin", error });
 }
@@ -78,6 +85,15 @@ function showLoading(status: LoadingStatus) {
   const { screen } = useShell.getState();
   if (screen.kind === "loading" && screen.status === status) return;
   setScreen({ kind: "loading", status });
+}
+
+let inPlace: ((pathname: string) => boolean) | null = null;
+
+export function setInPlaceNavigator(navigate: (pathname: string) => boolean) {
+  inPlace = navigate;
+  return () => {
+    if (inPlace === navigate) inPlace = null;
+  };
 }
 
 export function showServer(pathname: string) {
@@ -89,6 +105,13 @@ export function showServer(pathname: string) {
   log("loading server page", { path: pathname });
   loads += 1;
   setScreen({ kind: "server", url: `${server}${pathname}`, load: loads });
+}
+
+export function reopenServerPage() {
+  const screen = useShell.getState().screen;
+  if (screen.kind !== "server" || !lastServerPath) return;
+  if (screen.url === `${readServer()}${lastServerPath}`) return;
+  showServer(lastServerPath);
 }
 
 function startPath(): string {
@@ -160,6 +183,8 @@ export function rememberServerPage(raw: string) {
   try {
     const url = new URL(raw);
     if (url.origin !== server || url.pathname === "/") return;
+    const scope = widgetScope(raw, server);
+    if (scope) rememberWidgetMailbox(scope);
     lastServerPath = `${url.pathname}${url.search}`;
     if (readSettings().restoreLastPage && isRestorablePath(lastServerPath)) {
       writeLastPath(lastServerPath);
@@ -188,6 +213,11 @@ export async function handleLink(raw: string, source: string): Promise<boolean> 
   if (!link || !server) return false;
 
   if (link.kind === "open") {
+    const { screen } = useShell.getState();
+    if (screen.kind === "server" && inPlace?.(link.path)) {
+      log("opening server page in place", { path: link.path.split("?")[0] });
+      return true;
+    }
     showServer(link.path);
     return true;
   }
@@ -266,6 +296,9 @@ export function updateSettings(patch: Partial<Settings>): Settings {
   const previous = readSettings();
   const next = writeSettings(patch);
   if (previous.restoreLastPage && !next.restoreLastPage) writeLastPath(null);
+  if (previous.mailNotifications !== next.mailNotifications) {
+    setMailNotifications(next.mailNotifications);
+  }
   useShell.setState({ settings: next });
   return next;
 }
@@ -285,5 +318,6 @@ export async function resetApp() {
   resetStore();
   lastServerPath = null;
   useShell.setState({ settings: DEFAULT_SETTINGS });
+  setMailNotifications(DEFAULT_SETTINGS.mailNotifications);
   showLocal("setup");
 }

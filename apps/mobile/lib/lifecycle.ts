@@ -1,15 +1,26 @@
 import { addEventListener } from "@react-native-community/netinfo";
 import { AppState, Linking } from "react-native";
 
+import { refreshInboxWidgets, setMailNotifications } from "@/modules/metis-shell";
+
 import { log } from "./log";
-import { handleLink, reconnectOrRefresh, route, setNetworkOnline } from "./shell";
+import { readSettings } from "./settings";
+import { handleLink, reconnectOrRefresh, reopenServerPage, route, setNetworkOnline } from "./shell";
 import { checkForUpdatesIfDue } from "./update";
 
 let started = false;
 
 export function startShell() {
-  if (started) return;
+  if (started) {
+    void Linking.getInitialURL().then((link) => {
+      log("app reopened", { launchedWithLink: Boolean(link) });
+      if (link) void handleLink(link, "reopen");
+      else reopenServerPage();
+    });
+    return;
+  }
   started = true;
+  setMailNotifications(readSettings().mailNotifications);
 
   addEventListener((state) => {
     setNetworkOnline(state.isConnected !== false);
@@ -21,6 +32,7 @@ export function startShell() {
     appState = next;
     if (!resumed) return;
     log("app resumed");
+    refreshInboxWidgets();
     void reconnectOrRefresh("resume");
     void checkForUpdatesIfDue("resume");
   });

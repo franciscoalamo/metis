@@ -28,6 +28,7 @@ const OPERATIONS: Record<string, string> = {
   "workspaceSignatures.delete": "delete that signature",
   "workspaceSignatures.setFooter": "save the mail footer",
   "mail.thread.get": "load that conversation",
+  "mail.changes.watch": "watch that mailbox",
   "mail.attachments.list": "load the attachments",
   "mail.attachments.download": "download that attachment",
   "mail.subscriptions.list": "scan your subscriptions",
@@ -104,6 +105,14 @@ function reasonsOf(err: unknown): string[] {
   const direct = reasonsIn(err.errors);
   if (direct.length) return direct;
   return isRecord(err.response) ? reasonsFromBody(err.response.data) : [];
+}
+
+const RETRYABLE_RATE_REASONS = new Set(["ratelimitexceeded", "userratelimitexceeded"]);
+
+export function isRateLimitError(err: unknown): boolean {
+  const status = statusOf(err);
+  if (status === 429) return true;
+  return status === 403 && reasonsOf(err).some((reason) => RETRYABLE_RATE_REASONS.has(reason));
 }
 
 function operationFor(path?: readonly string[]): string | undefined {

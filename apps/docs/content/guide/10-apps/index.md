@@ -7,4 +7,4 @@ Besides the browser, you can use Metis Suite in a desktop app for macOS, Windows
 
 - [Download the apps](/guide/apps/download): pick the right file for your computer or phone, install it and check your download.
 - [Desktop app](/guide/apps/desktop-app): sign in, menus, offline behavior and the app's own settings.
-- [Mobile app](/guide/apps/mobile-app): sign in on your phone, what works there, and its settings.
+- [Mobile app](/guide/apps/mobile-app): sign in on your phone, what works there, the inbox widget for your home screen, new mail notifications, and the app's settings.

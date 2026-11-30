@@ -1,5 +1,6 @@
 import "server-only";
 import { attachmentsRouter } from "./attachments";
+import { changesRouter } from "./changes";
 import { customLabelsRouter } from "./custom-labels";
 import { draftsRouter } from "./drafts";
 import { labelsRouter } from "./labels";
@@ -16,6 +17,7 @@ export const mailRouter = {
   drafts: draftsRouter,
   thread: threadRouter,
   attachments: attachmentsRouter,
+  changes: changesRouter,
   labels: labelsRouter,
   customLabels: customLabelsRouter,
   mute: muteRouter,

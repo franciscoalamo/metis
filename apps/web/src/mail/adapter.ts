@@ -25,6 +25,12 @@ export interface MailChanges {
   expired?: boolean;
 }
 
+export interface MailWatch {
+  signal: AbortSignal;
+  onReady: () => void;
+  onChange: () => void;
+}
+
 export interface MailAdapter {
   listMessages(folder: MailFolder, pageToken?: string, max?: number): Promise<MessagesResponse>;
   getMessage(id: string): Promise<Partial<Email>>;
@@ -52,6 +58,7 @@ export interface MailAdapter {
     attachmentId: string,
   ): Promise<{ buffer: Buffer; mimeType?: string } | null>;
   changes?(folder: MailFolder, cursor: string | null): Promise<MailChanges | null>;
+  watch?(folder: MailFolder, watch: MailWatch): Promise<void>;
 }
 
 function credentialEmail(auth: ConnectionAuth): string {

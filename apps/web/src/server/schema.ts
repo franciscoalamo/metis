@@ -2839,6 +2839,25 @@ export const classifyResultSchema = z.object({
   ),
 });
 
+export const notificationPreviewsInputSchema = mailboxScopeSchema.extend({
+  items: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        sender: z.string().max(256),
+        subject: z.string().max(512),
+        snippet: z.string().max(1000),
+        label: z.string().max(100).optional(),
+      }),
+    )
+    .min(1)
+    .max(5),
+});
+
+export const notificationPreviewsOutputSchema = z.object({
+  items: z.array(z.object({ id: z.string(), notify: z.boolean(), summary: z.string() })),
+});
+
 export const setOnMessageInputSchema = mailboxScopeSchema.extend({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -2942,6 +2961,10 @@ export const draftStanceInputSchema = mailboxScopeSchema.extend({
   messageId: z.string().min(1),
   stance: replyStanceEnum,
   draft: z.string().max(4000).optional(),
+});
+
+export const mailChangeEventSchema = z.object({
+  kind: z.enum(["ready", "changed"]),
 });
 
 export const listMuteOutputSchema = z.object({
@@ -4061,6 +4084,7 @@ export type SetLabelOnMessageInput = z.infer<typeof setOnMessageInputSchema>;
 export type SetLabelOnMessageOutput = z.infer<typeof setOnMessageOutputSchema>;
 export type ClearLabelOnMessageInput = z.infer<typeof clearOnMessageInputSchema>;
 export type ClearLabelOnMessageOutput = z.infer<typeof clearOnMessageOutputSchema>;
+export type MailChangeEvent = z.infer<typeof mailChangeEventSchema>;
 export type ListMuteOutput = z.infer<typeof listMuteOutputSchema>;
 export type MuteThreadsInput = z.infer<typeof muteThreadsInputSchema>;
 export type MuteThreadsOutput = z.infer<typeof muteThreadsOutputSchema>;

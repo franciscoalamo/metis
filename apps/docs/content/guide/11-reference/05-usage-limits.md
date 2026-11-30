@@ -29,6 +29,8 @@ By default, you can make up to 300 requests a minute in mail. Calendar, drive an
 
 When you reach one of these limits, what you were doing fails with "Too many requests. Try again in 20 seconds.", or with the time left. The message shows where that action usually shows its errors, for example in a short message at the bottom of the screen. With the default limits, you wait at most 1 minute. Address suggestions in the composer are an exception. When you reach the mail limit, **To**, **Cc** and **Bcc** show no suggestions and no message. They come back on their own while the composer stays open. See [Compose and send](/guide/mail/compose-and-send#write-a-new-message).
 
+The inbox widget of the mobile app is another exception. Its updates count toward the mail limit. When you reach the limit, the widget shows "Could not update. Open Metis to retry." and does not say how long to wait. See [Mobile app](/guide/apps/mobile-app#messages-on-the-widget).
+
 ## Limits for single features
 
 Some features have their own limits. Each page below gives the limit, the message and how long you may have to wait. Where the person who runs your server can change a limit, the page gives its default:

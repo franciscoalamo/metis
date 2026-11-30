@@ -20,6 +20,7 @@ import {
 import type { MailAdapter, MailChanges } from "../adapter";
 import { isMixedMultipart, type MessageHeaders, pickHeaders } from "../headers";
 import { decodeMimeHeader, parseRecipientList } from "../recipients";
+import { gmailCall } from "./gmail-throttle";
 
 export function gmailMail(accessToken: string): MailAdapter {
   return bind<MailAdapter, string>(
@@ -91,14 +92,16 @@ async function changes(
   try {
     for (let page = 0; page < HISTORY_PAGES; page += 1) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- each history page needs the previous page's token
-      const res = await gmail.users.history.list({
-        userId: "me",
-        startHistoryId: cursor,
-        historyTypes: ["messageAdded", "labelAdded"],
-        labelId: label,
-        maxResults: 500,
-        pageToken,
-      });
+      const res = await gmailCall(accessToken, () =>
+        gmail.users.history.list({
+          userId: "me",
+          startHistoryId: cursor,
+          historyTypes: ["messageAdded", "labelAdded"],
+          labelId: label,
+          maxResults: 500,
+          pageToken,
+        }),
+      );
       for (const entry of res.data.history ?? []) {
         for (const added of entry.messagesAdded ?? []) {
           const id = added.message?.id;
@@ -250,23 +253,25 @@ async function listPage(
 
   const detailed = await Promise.all(
     messages.map((m) =>
-      gmail.users.messages.get({
-        userId: "me",
-        // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.list responses always populate it.
-        id: m.id!,
-        format: "metadata",
-        metadataHeaders: [
-          "From",
-          "To",
-          "Cc",
-          "Reply-To",
-          "Subject",
-          "Date",
-          "Message-ID",
-          "References",
-          "Content-Type",
-        ],
-      }),
+      gmailCall(accessToken, () =>
+        gmail.users.messages.get({
+          userId: "me",
+          // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.list responses always populate it.
+          id: m.id!,
+          format: "metadata",
+          metadataHeaders: [
+            "From",
+            "To",
+            "Cc",
+            "Reply-To",
+            "Subject",
+            "Date",
+            "Message-ID",
+            "References",
+            "Content-Type",
+          ],
+        }),
+      ),
     ),
   );
 
@@ -677,13 +682,23 @@ async function search(
 
   const detailed = await Promise.all(
     messages.map((m) =>
-      gmail.users.messages.get({
-        userId: "me",
-        // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.list responses always populate it.
-        id: m.id!,
-        format: "metadata",
-        metadataHeaders: ["From", "To", "Reply-To", "Subject", "Date", "Message-ID", "References"],
-      }),
+      gmailCall(accessToken, () =>
+        gmail.users.messages.get({
+          userId: "me",
+          // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.list responses always populate it.
+          id: m.id!,
+          format: "metadata",
+          metadataHeaders: [
+            "From",
+            "To",
+            "Reply-To",
+            "Subject",
+            "Date",
+            "Message-ID",
+            "References",
+          ],
+        }),
+      ),
     ),
   );
 

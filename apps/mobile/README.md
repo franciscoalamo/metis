@@ -20,3 +20,38 @@ The instance must be reachable over `https://`, except on `localhost` during dev
 In a development build a sign-in link that cold-starts the app lands on the dev launcher instead of the app; start sign-in with the app already open, so the link reaches it. A release build has no launcher.
 
 The screens (loading, setup, sign-in, offline and settings) are React Native components styled with Uniwind, and the primitives in `components/ui` come from React Native Reusables (`bunx @react-native-reusables/cli add --styling-library uniwind <name>`). `@metis/ui` is not used: its components render DOM.
+
+## Android inbox widget
+
+Rebuild and install the Android app after changing the native module; a Metro reload alone cannot register the widget.
+
+1. Sign in and open each mailbox you want available, including All mailboxes if desired.
+2. Long-press the Android home screen, choose Widgets, and add **Metis inbox**.
+3. Choose a workspace and mailbox. Each widget can show a different mailbox. Tap the mailbox name to change it.
+
+The resizable widget shows up to 25 inbox messages with sender, subject, preview, exact date and time, unread indicators and saved Metis tags, including custom tags. Dates use the phone's locale, timezone and 12/24-hour preference. Tags use their display names and color markers; messages without an assigned tag have no tag row. Tap the title to open the inbox or a message to open it. The widget updates as mail arrives (see Live updates below); Android's own schedule, about every 30 minutes and deferrable to save battery, and returning to the app remain as the fallback. Opening a message requires a server release with widget message-link support; older servers open the inbox instead.
+
+Updates run without a refresh icon, spinner or loading text. The footer shows the time of the update that produced the list on screen, and keeps it while a new update is in progress. Dragging scrolls and overscrolls the message list; Android's RemoteViews widgets expose no custom pull-to-refresh callback, so dragging does not request new mail.
+
+### Live updates
+
+While a configured widget exists, a foreground service (`InboxWidgetLive`) keeps one event stream per widget mailbox open to your own server (`mail.changes.watch`) and refreshes the widget when the server reports a change. No push service is involved and the stream carries no mail, only "this inbox changed".
+
+- IMAP mailboxes report changes at once (the server holds an IMAP `IDLE` connection); Gmail, Outlook and the other providers are checked by the server every few seconds while the stream is open.
+- The stream is open only while the screen is on. Turning the screen on reconnects and refreshes, so the widget is current by the time you unlock; nothing is fetched while the screen is off.
+- Android shows a silent **Inbox widget updates** notification for the service. Hide it under the app's notification settings; the service keeps running.
+- It needs a server release with the change stream. Against an older server the widget keeps its 30-minute schedule.
+- Phones that stop background apps need the app exempted, or the service is ended until you open the app again. On Xiaomi (MIUI, HyperOS): enable **Autostart** for Metis Suite and set **Battery saver** to **No restrictions**.
+- A reverse proxy in front of the server must pass `text/event-stream` through unbuffered. The server sends `X-Accel-Buffering: no`, which nginx honors.
+
+### New mail notifications
+
+Turn on **New mail notifications** in the app's Settings (Android only, off by default); Android asks for the notification permission. The server uses its configured AI model to decide which new unread messages merit an alert and writes a short Spanish summary for each. Promotions, newsletters and routine automated messages stay quiet; security, financial and personal matters needing attention can alert. Tapping an alert opens the message. The first update after the app starts only records what is already there. Notifications require a server build with `ai.notificationPreviews` and AI enabled for the mailbox; if the AI request fails, no alert is shown.
+
+With notifications on, the app keeps listening while the screen is off. Android suspends network access for idle apps, so a notification can arrive late (at the next maintenance window, or when you pick up the phone) unless Metis Suite is exempt from battery optimization. Notifications cover only mailboxes shown by a widget.
+
+To check it on a device: `adb shell dumpsys activity services email.trymetis.suite | grep InboxWidgetLive` shows the running service; deliver a message to the widget's mailbox with the screen on and the list updates within a few seconds.
+
+Email previews are visible to anyone who can see your home screen. Metis keeps widget messages in memory, but the Android launcher owns the displayed widget views. Signing out, resetting, or switching servers clears the widgets; choose a mailbox again after signing in. A failed mail refresh removes the old message list and shows an error rather than an out-of-date inbox. If only tags, or only some mailboxes of All mailboxes, cannot be loaded, mail remains visible and the footer adds a warning after the update time.
+
+For a device check, add two widgets with different mailboxes, scroll and resize them, switch light/dark mode, and tap a message in each. Verify returning to the app updates read state, then test an offline update, sign-out while an update is in flight, server switching, and re-adding a widget after signing in.

@@ -1,6 +1,6 @@
 import { decide, parse } from "@metis/shell-core/navigation";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, BackHandler, Platform, View } from "react-native";
 import { WebView } from "react-native-webview";
 import type {
@@ -17,6 +17,7 @@ import { log, urlPath } from "@/lib/log";
 import {
   HOME_PATH,
   rememberServerPage,
+  setInPlaceNavigator,
   showLocal,
   showOffline,
   showServer,
@@ -53,6 +54,19 @@ export function ServerView({ url }: { url: string }) {
   const loggedLoad = useRef({ url: "", at: 0 });
   const canGoBack = useRef(false);
   const [loaded, setLoaded] = useState(false);
+  const ready = useRef(false);
+
+  useEffect(
+    () =>
+      setInPlaceNavigator((pathname) => {
+        if (!ready.current || !webView.current) return false;
+        webView.current.injectJavaScript(
+          `(function(p){if(typeof window.metisOpen==="function")window.metisOpen(p);else window.location.assign(p);})(${JSON.stringify(pathname)});true;`,
+        );
+        return true;
+      }),
+    [],
+  );
   const textZoom = useShell((state) => state.settings.textZoom);
   const networkOnline = useShell((state) => state.networkOnline);
   const background = useCSSVariable("--color-background");
@@ -73,11 +87,16 @@ export function ServerView({ url }: { url: string }) {
 
   function onNavigationStateChange(navigation: WebViewNavigation) {
     canGoBack.current = navigation.canGoBack;
-    rememberServerPage(navigation.url);
     const target = parse(navigation.url);
-    if (target && decide(target, readServer()) === "sign-in") {
-      signInRequired(target.toString());
+    const decision = target ? decide(target, readServer()) : "allow";
+    if (target && decision === "settings") {
+      if (navigation.loading) return;
+      if (navigation.canGoBack) webView.current?.goBack();
+      apply(decision, target);
+      return;
     }
+    rememberServerPage(navigation.url);
+    if (target && decision === "sign-in") signInRequired(target.toString());
   }
 
   function onError(event: WebViewErrorEvent) {
@@ -138,7 +157,10 @@ export function ServerView({ url }: { url: string }) {
             loggedLoad.current = { url: nativeEvent.url, at: now };
             log("server page loaded", { url: urlPath(nativeEvent.url) });
           }}
-          onLoadEnd={() => setLoaded(true)}
+          onLoadEnd={() => {
+            ready.current = true;
+            setLoaded(true);
+          }}
           onError={onError}
           onFileDownload={onFileDownload}
           onOpenWindow={onOpenWindow}

@@ -1,6 +1,6 @@
 ---
 title: Mobile app
-description: Sign in to your Metis Suite server from the Android app, and what works on a phone.
+description: Sign in to your Metis Suite server from the Android app, what works on a phone, the inbox widget for your home screen, and new mail notifications.
 ---
 
 The Metis Suite mobile app opens your Metis Suite server on an Android phone. It shows the same Metis Suite you use in the browser, sized for your screen.
@@ -59,17 +59,242 @@ Signing in to the app sends its own [sign-in alert](/guide/account/sign-in-alert
 - **Connecting accounts:** connecting a Google, Microsoft or Zoho account opens your phone's browser. After you sign in at the provider, the browser shows the [confirmation page](/guide/workspaces/connect-an-account#confirm-the-connection). It names the Metis Suite account the app is signed in with. Its **Add to a workspace** list starts on **Don't add to a workspace**, so pick a workspace there if you want one. When you tap **Connect** or **Cancel**, you return to the app.
 - **Downloads:** the file is saved to **Downloads**, with a notification. Google Drive files open in your browser.
 - **Print** and **View original** on a message open full screen over the app, like other pages that open in a new window. **Print** shows the print page, but no print dialog opens. See [Print and view the original](/guide/mail/print-and-view-original).
+- **Inbox widget:** see your inbox on your home screen without opening the app. See [Inbox widget](#inbox-widget).
+- **New mail notifications:** get a notification for new mail in the mailboxes your inbox widgets show. They are off by default. See [New mail notifications](#new-mail-notifications).
+
+## Inbox widget
+
+The inbox widget shows the inbox of one mailbox on your Android home screen. You can add several widgets, and each one can show a different mailbox.
+
+:::warning[Previews show on your home screen]
+The widget shows the sender, the subject and the first line of each message. Anyone who can see your home screen can read them.
+:::
+
+### Add a widget
+
+1. In the app, open the mailbox you want on the widget. The widget offers only mailboxes that you opened in the app. To get every mailbox of a workspace in one widget, open [**All inboxes**](/guide/mail/read-your-mail#all-inboxes).
+2. Go to your home screen and open your phone's list of widgets. On many phones, you touch and hold an empty part of the home screen, then tap **Widgets**.
+3. Add **Metis inbox**.
+4. A dialog titled **Choose a mailbox** opens. Tap the mailbox you want.
+
+Each mailbox in the dialog has two lines:
+
+- The first line shows the short names of the workspace and the mailbox, as they are in the page address, for example `team / personal`. **All inboxes** is listed as **All mailboxes**.
+- The second line shows your server address.
+
+The dialog lists the 20 mailboxes you opened most recently in the app, newest first. If the mailbox you want is not listed, open it in the app, then choose again.
+
+If you have not opened a mailbox in the app yet, the dialog says "Open a mailbox in Metis, then choose it here. Email previews will be visible on your home screen." Tap **Open Metis** and open a mailbox, then go back to your home screen. If the widget is there, tap **Choose a mailbox** on it. If it is not there, add it again.
+
+To show a different mailbox later, tap the mailbox line under the widget's title and choose again. You can resize the widget, like other widgets on your phone.
+
+### What the widget shows
+
+The title is **Metis inbox**. The line under it names the mailbox, for example `team / personal`. Below that is a list of up to 25 messages from the inbox. Scroll the list to see them all. To see older mail, tap **Metis inbox** to open the app. The widget shows the inbox only, not other folders.
+
+Each message shows:
+
+- The sender's name, or the sender's address when there is no name.
+- The date and time.
+- The subject, or "(No subject)".
+- One line of preview.
+- The [label](/guide/mail/labels), when the message has one: the same text as the chip on the message row, with a dot in the label's color.
+
+The widget does not label mail itself. A new message can show without a label until you open the inbox in the app. See [How messages get a label](/guide/mail/labels#how-messages-get-a-label).
+
+An unread message has a dot before the sender, and its sender and subject are bold.
+
+The bottom line says "Updated", with the date and time of the last update that worked, for example "Updated 30 Nov, 10:09". A warning can follow the time. If an update fails, a message takes the place of the whole line. See [Messages on the widget](#messages-on-the-widget).
+
+Things to know:
+
+- **Dates and times** use your phone's date format, time zone and 12-hour or 24-hour clock.
+- **Light or dark** follows your phone, not the theme you chose in Metis Suite.
+- **There is no refresh button.** Dragging the list only scrolls it. Nothing on the widget changes while it updates.
+- **The bottom line is a single line.** On a narrow widget, the end of the text is cut off with "…". Make the widget wider to read all of it.
+- **A new mailbox:** right after you choose a mailbox, the list and the bottom line are empty until the first update finishes.
+
+### Open mail from the widget
+
+- Tap **Metis inbox** to open the app on that mailbox's inbox.
+- Tap a message to open it in the app. The message is marked as read.
+
+If the message cannot open, the app shows the inbox with a short message at the bottom of the screen:
+
+| Message                                               | What it means                          | What to do                                                       |
+| ----------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| "This message is no longer available in this folder." | The message is no longer in the inbox. | Look for it in another folder, such as **Archive** or **Trash**. |
+| "Couldn't open this message. Try again."              | The message could not be loaded.       | Look for the message in the inbox list and tap it there.         |
+
+Opening a message from the widget needs a server that supports it. If your server runs an older version of Metis Suite, a tap on a message opens the inbox instead. Ask the person who runs your server to update it.
+
+### When the widget updates
+
+While your phone's screen is on, the widget updates on its own when the inbox changes. With [**New mail notifications**](#new-mail-notifications) on, it also does this while the screen is off. How long this takes depends on the kind of mailbox:
+
+| Mailbox                                         | Delay                  | What the widget notices                                                  |
+| ----------------------------------------------- | ---------------------- | ------------------------------------------------------------------------ |
+| Gmail, Outlook                                  | Up to about 20 seconds | New mail                                                                 |
+| Zoho Mail, Cloudflare Email, Resend, Amazon SES | Up to about 1 minute   | New mail                                                                 |
+| Any other mail server                           | A few seconds          | New mail, deleted messages, and messages that were read or marked unread |
+
+Other changes show at the next update. For example, a message you just read can still look unread on the widget for a while.
+
+The widget also updates at these times:
+
+- When you turn the screen on, if the widget was not following the inbox while the screen was off. This update can take a few seconds longer.
+- When your phone gets its network connection back.
+- When you come back to the app.
+- About every 30 minutes, on Android's own schedule. Android can delay this update to save battery.
+
+More things to know:
+
+- **Screen off:** with **New mail notifications** off, the widget stops following the inbox while the screen is off. It starts again when you turn the screen on. With **New mail notifications** on, it keeps following the inbox while the screen is off.
+- **After a restart:** when you restart your phone or update the app, the widget starts following the inbox again on its own. New mail notifications start again too.
+- **All mailboxes:** a widget that shows **All mailboxes** follows up to 25 mailboxes as they change. If the workspace has more, mail in the others shows at the next update from the list above. To follow one of those mailboxes, add a widget for that mailbox alone.
+- **More than 8 mailboxes:** your widgets can follow 8 different mailboxes at a time. This counts the widgets on every phone you use. The same mailbox on two phones counts twice. With more, the widgets take turns, so some of them update late, and no message tells you. To stay within 8, show **All mailboxes** in one widget in place of several widgets for single mailboxes of the same workspace.
+- **Phones that stop background apps:** some phones stop apps that run in the background, to save battery. The widget then updates only on Android's schedule, until you open the app again. New mail notifications are late in the same way, and mail that arrived while the app was stopped gets no notification. To avoid this, let Metis Suite run in the background in your phone's battery settings.
+- **Older servers:** following the inbox as it changes needs a server that supports it. If your server runs an older version of Metis Suite, the widget updates only on Android's schedule and when you come back to the app. Ask the person who runs your server to update it.
+- **Your own server only:** these updates come from your Metis Suite server. No other service is involved.
+
+### The "Inbox widget" notification
+
+While at least one widget has a mailbox, your phone may show a silent notification titled "Inbox widget". It says "Listening for new mail". Tap it to open the app. It goes away when no widget has a mailbox, for example after you remove your last widget or sign out.
+
+To hide it, open Android's notification settings for Metis Suite and turn off **Inbox widget updates**. Its description says "Shown while Metis listens for new mail to keep the inbox widget current. You can hide this notification." The widget keeps updating while the notification is hidden.
+
+This notification is not a new mail notification. On Android 8 or newer, those are in their own category, **New mail**. If you turn off all notifications for Metis Suite in Android's settings, the new mail notifications stop too.
+
+### New mail notifications
+
+The app can show an Android notification for each new unread message. It does this for the inbox of every mailbox that one of your inbox widgets shows. The setting is off by default.
+
+:::warning[Previews show in your notifications]
+A notification shows the sender, the subject and the preview of the message, like the widget does. Whether notifications show on your lock screen depends on your phone's own settings.
+:::
+
+:::note[You need an inbox widget]
+Notifications come only for mailboxes that a widget shows. If no widget has a mailbox, no notification comes. You can still turn the setting on, and no message tells you that a widget is missing.
+:::
+
+#### Turn notifications on
+
+1. Add an inbox widget for the mailbox you want notifications for. See [Add a widget](#add-a-widget).
+2. In the app, open your account menu (your initials) and tap **App settings**.
+3. In **General**, turn on **New mail notifications**. The row says "Notifies you about new mail in the mailboxes your inbox widgets show."
+4. On Android 13 or newer, Android may ask whether Metis Suite may send you notifications. If it asks, allow them. On Android 12 or older, Android does not ask, and the switch turns on at once.
+
+On Android 13 or newer, if you do not allow notifications, the switch stays off. The app shows an alert titled "Notifications are off". It says "Allow notifications for Metis Suite in Android's settings, then turn this on again." Do that, then turn the switch on again.
+
+On Android 12 or older, the switch turns on even when notifications are blocked. See [When no notification comes](#when-no-notification-comes).
+
+After you allow notifications, your phone can also start to show the silent "Inbox widget" notification. To hide it, see [The "Inbox widget" notification](#the-inbox-widget-notification).
+
+You get no notification for mail that is already in the inbox when you turn the setting on.
+
+#### What a notification shows
+
+- **Title:** the sender's name, or the sender's address when there is no name.
+- **Text:** the subject, or "(No subject)".
+- **When you expand it:** the subject, then the preview.
+- **Mailbox:** for a widget that shows **All mailboxes**, a small line with the email address of the mailbox the message is in.
+- **Time:** when the message was sent, shown the way your phone shows the time on its other notifications.
+
+On Android 8 or newer, the notification makes your phone's usual notification sound or vibration, unlike the silent "Inbox widget" notification. On Android 7, it makes no sound.
+
+Tap a notification to open the message in the app. The message is marked as read, and the notification goes away. This works like a tap on a message in the widget. If the message cannot open, or your server runs an older version of Metis Suite, see [Open mail from the widget](#open-mail-from-the-widget).
+
+A notification stays until you tap it, dismiss it, or do one of the things in [Turn notifications off, and what removes them](#turn-notifications-off-and-what-removes-them). Reading the message another way, for example from the widget, in the app's inbox or in your browser, does not remove it.
+
+#### Which messages get a notification
+
+- Only unread messages.
+- Only messages in the inbox, not in other folders.
+- Only messages in a mailbox that one of your widgets shows.
+- Only messages that are in the widget's list of the 25 newest messages. For a widget that shows **All mailboxes**, the 25 cover all its mailboxes together.
+
+A message that two widgets show, for example one widget for its mailbox and one for **All mailboxes**, gets one notification.
+
+#### When no notification comes
+
+- **Mail that arrived before the app started following the mailbox.** This is the case after you restart your phone, after you update the app, after Android stops the app in the background, and after you sign in again. It is also the case for mail that was already in a mailbox when you chose it on a widget. This is true even if a widget showed that mailbox earlier and no widget shows it now. If a widget still shows the mailbox when you choose it, notifications for it go on as before. Open the app or look at the widget to see that mail.
+- **More than 5 new messages at one update.** The app shows at most 5 notifications for one update of a widget, for the 5 newest messages. The other new messages never get a notification, and no message tells you. Look at the widget or open the app to see all your new mail.
+- **Notifications blocked in Android's settings.** If you block notifications for Metis Suite, nothing shows. On Android 8 or newer, the same is true if you block its **New mail** category. The switch in the app stays on, and no message tells you. To get notifications again, allow them in Android's notification settings for Metis Suite. Mail that arrived while they were blocked gets no notification afterwards.
+- **A widget update that fails.** While the widget shows one of its failure messages, no notification comes. See [Messages on the widget](#messages-on-the-widget). What happens to mail that arrived in the meantime depends on the message:
+  - After "Could not update. Open Metis to retry.", that mail gets its notification at the next update that works.
+  - After "Sign in to Metis to see your inbox", it gets none once you sign in again or choose another mailbox. If you were removed from the workspace and are added back, it gets its notification at the next update that works.
+  - After "Mailbox unavailable. Choose another mailbox.", it gets its notification at the next update that works if you reconnect the account. If you choose another mailbox, it gets none.
+- **A mailbox in All mailboxes that could not be read.** While the widget says "Some mailboxes are unavailable", notifications for the other mailboxes still come. The same is true when a mailbox could not be read and the widget shows "Tags unavailable" in place of that warning. See [Messages on the widget](#messages-on-the-widget). Mail that arrives in the unavailable mailbox in the meantime gets no notification, even after the mailbox can be read again. Look at the widget or open the app to see that mail. Notifications for that mailbox start again with mail that arrives after the **All mailboxes** widget's first update that reads it again. This is different if another widget shows that mailbox alone. That widget follows the rules for a widget update that fails, above.
+- **Two messages that look the same.** Messages with the same sender, subject and sent time can get one notification between them. This can happen when the same message arrives in two of your mailboxes. Look at the widget or open the app to see both.
+
+#### When notifications arrive
+
+A notification comes when the widget updates. The delays are the same as for the widget. See [When the widget updates](#when-the-widget-updates).
+
+- **Screen off:** with the setting on, the app keeps following the inbox while the screen is off, so notifications come then too.
+- **Battery saving:** with the screen off, Android can delay a notification to save battery. It then arrives when you pick up your phone, or when Android next lets the app use the network. To avoid this, let Metis Suite run without battery restrictions in your phone's battery settings.
+- **Older servers:** if your server runs an older version of Metis Suite, notifications come only when the widget updates on Android's schedule (about every 30 minutes) and when you come back to the app. Ask the person who runs your server to update it.
+- **Your own server only:** notifications come from your Metis Suite server. No other service is involved.
+
+#### Turn notifications off, and what removes them
+
+To stop the notifications, turn off **New mail notifications** in **App settings**. On Android 8 or newer, you can also turn off the **New mail** category in Android's notification settings for Metis Suite. Its description says "New messages in the mailboxes your inbox widgets show." Android lists this category only after the app has shown its first new mail notification.
+
+| What you do                                               | New mail notifications on your screen | The setting         |
+| --------------------------------------------------------- | ------------------------------------- | ------------------- |
+| Turn **New mail notifications** off                       | Removed                               | Off                 |
+| **Sign out** or **Change server…**                        | Removed                               | Stays as you set it |
+| The app shows its server address screen or sign-in screen | Removed                               | Stays as you set it |
+| **Reset the app**                                         | Removed                               | Goes back to off    |
+| **Clear cache**                                           | Stay                                  | Stays as you set it |
+
+After you sign out and sign in again, every widget is back at **Choose a mailbox**. Notifications start again when you choose a mailbox on a widget.
+
+### Messages on the widget
+
+| What the widget shows                                                                                                          | What it means                                                                                                                                                                                                                                                                         | What to do                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Choose a mailbox**, with "Open a mailbox in Metis, then choose it here. Email previews will be visible on your home screen." | The widget has no mailbox. Every widget also looks like this after you sign out.                                                                                                                                                                                                      | Tap the text and choose a mailbox.                                                                                                                                                                       |
+| "Your inbox is empty", in the middle of the widget                                                                             | The inbox has no messages. In **All mailboxes**, every mailbox could be read and none has mail in its inbox.                                                                                                                                                                          | Nothing.                                                                                                                                                                                                 |
+| "Some mailboxes are unavailable", after the "Updated" time                                                                     | In **All mailboxes**, some mailboxes could not be read. The widget shows the messages from the others. If the others have no mail in their inbox, the middle of the widget also says "Some mailboxes are unavailable", in place of "Your inbox is empty".                             | Open **All inboxes** in the app. A banner names each mailbox that could not load. See [All inboxes](/guide/mail/read-your-mail#all-inboxes).                                                             |
+| "Tags unavailable", after the "Updated" time                                                                                   | The labels could not be loaded. The widget shows the messages without labels.                                                                                                                                                                                                         | Nothing. The widget tries again at its next update.                                                                                                                                                      |
+| "Sign in to Metis to see your inbox"                                                                                           | The app is signed out, or you can no longer open that workspace.                                                                                                                                                                                                                      | Open the app and sign in. Then open the mailbox in the app and choose it on the widget again. If you are no longer a member of the workspace, tap the mailbox line and choose another mailbox.           |
+| "Mailbox unavailable. Choose another mailbox."                                                                                 | The mailbox is no longer in the workspace, or its account needs to be reconnected.                                                                                                                                                                                                    | If the mailbox is still in your workspace, reconnect its account. See [Fix an account that stops working](/guide/workspaces/fix-an-account). Otherwise, tap the mailbox line and choose another mailbox. |
+| "Could not update. Open Metis to retry."                                                                                       | The update failed. Your phone may be offline. The server may be unreachable or down for maintenance. The server may have taken more than 8 seconds to answer. Metis Suite may not have been able to read the mailbox at your mail provider. Or you reached the limit described below. | Wait for the next update, which tries again on its own. To try sooner, open the app, then go back to your home screen. If the message stays, open the mailbox in the app to see what is wrong.           |
+
+"Some mailboxes are unavailable" and "Tags unavailable" are warnings. The update still worked, so the "Updated" time moves to that update. The warning follows the time after a dot, for example "Updated 30 Nov, 10:09 · Tags unavailable". The widget shows one warning at a time. When both apply, it shows only "Tags unavailable".
+
+The last three messages mean that the update failed. The widget removes its list of messages. It does not keep showing old messages after an update fails. The message shows in the middle of the widget and on the bottom line, where it takes the place of the "Updated" time. The time comes back at the next update that works.
+
+The widget's updates count toward your limit of 300 mail requests a minute. With **New mail notifications** on, this includes the updates that happen while the screen is off. The limit of 300 is the default, and the person who runs your server can change it. If you reach it, the widget shows "Could not update. Open Metis to retry." and does not say how long to wait. Wait 1 minute at most. The widget then works again at its next update. See [Usage limits](/guide/reference/usage-limits#mail-calendar-drive-and-contacts).
+
+### What stays on your phone, and what clears a widget
+
+For the widget, the app keeps on your phone the names of the mailboxes you opened and the time each widget last updated. It does not keep your messages.
+
+These clear every widget:
+
+- **Sign out**, **Change server…** and **Reset the app** in the [app settings](#app-settings).
+- Any time the app shows its server address screen or its sign-in screen.
+
+Every widget then goes back to **Choose a mailbox**, and the list of mailboxes to choose from is emptied. After you sign in again, open a mailbox in the app, then choose it on the widget.
+
+The same actions remove the new mail notifications that are on your screen. See [Turn notifications off, and what removes them](#turn-notifications-off-and-what-removes-them).
+
+**Clear cache** does not change your widgets.
+
+If the app's sign-in ends while the app is closed, the widget keeps its last previews until its next update. Then it shows "Sign in to Metis to see your inbox".
 
 ## App settings
 
 Open your account menu (your initials) and tap **App settings**. The setup, sign-in, offline and slow-loading screens also have a **Settings** link.
 
-| Section      | Settings                                                                                                                                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **General**  | **Open where you left off**. **Check for updates** (on by default). **Text size**, from 50% to 300% (default 100%), with buttons to make text smaller or larger.                                               |
-| **Server**   | **Change server…** connects to a different server. **Sign out** signs this app out.                                                                                                                            |
-| **Advanced** | **Clear cache** (see [Clear the cache](#clear-the-cache)). **Reset the app** signs you out, forgets the server and restores the default settings, after you confirm "Reset Metis Suite?".                      |
-| **About**    | The app's version, build, Expo SDK and platform. **Updates** shows whether a newer version is out, with **Check now** or **Download**. **Log file** has a **Share** button, to send the log with a bug report. |
+| Section      | Settings                                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **General**  | **Open where you left off**. **Check for updates** (on by default). [**New mail notifications**](#new-mail-notifications) (off by default). **Text size**, from 50% to 300% (default 100%), with buttons to make text smaller or larger.                          |
+| **Server**   | **Change server…** connects to a different server. **Sign out** signs this app out. Both clear your [inbox widgets](#what-stays-on-your-phone-and-what-clears-a-widget).                                                                                          |
+| **Advanced** | **Clear cache** (see [Clear the cache](#clear-the-cache)). **Reset the app** signs you out, forgets the server, clears your inbox widgets and restores the default settings, after you confirm "Reset Metis Suite?". **New mail notifications** goes back to off. |
+| **About**    | The app's version, build, Expo SDK and platform. **Updates** shows whether a newer version is out, with **Check now** or **Download**. **Log file** has a **Share** button, to send the log with a bug report.                                                    |
 
 The mobile app has no tray, start-up, hardware acceleration, zoom or download folder settings. Those are in the [desktop app](/guide/apps/desktop-app) only.
 
@@ -86,7 +311,7 @@ Clearing the cache also resets these to their defaults:
 - Your recent searches, and the folders and files under **Recent** in drive.
 - That you hid the banner about unavailable accounts.
 
-Your app settings stay as they are.
+Your app settings and your inbox widgets stay as they are.
 
 ## Update the app
 

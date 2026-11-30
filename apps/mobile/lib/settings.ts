@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textZoom: 100,
   checkForUpdates: true,
   announcedVersion: null,
+  mailNotifications: false,
 };
 
 export const MIN_TEXT_ZOOM = 50;
@@ -22,6 +23,7 @@ function settingsFrom(input: unknown, base: Settings): Settings {
       textZoom: z.number().int().min(MIN_TEXT_ZOOM).max(MAX_TEXT_ZOOM).catch(base.textZoom),
       checkForUpdates: z.boolean().catch(base.checkForUpdates),
       announcedVersion: z.string().max(64).nullable().catch(base.announcedVersion),
+      mailNotifications: z.boolean().catch(base.mailNotifications),
     })
     .parse({ ...base, ...fields });
 }
