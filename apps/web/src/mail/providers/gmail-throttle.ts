@@ -55,7 +55,9 @@ export async function gmailCall<T>(account: string, run: () => Promise<T>): Prom
     } finally {
       leave(account, lane);
     }
-    await pause(RETRY_BASE_MS * 2 ** (attempt - 1) * (0.5 + Math.random()));
+    const wait = Math.round(RETRY_BASE_MS * 2 ** (attempt - 1) * (0.5 + Math.random()));
+    console.warn(`[gmail] rate limited, retry ${attempt} of ${ATTEMPTS - 1} in ${wait} ms`);
+    await pause(wait);
   }
   /* oxlint-enable eslint/no-await-in-loop */
 }

@@ -8,6 +8,8 @@ import { readSettings } from "./settings";
 import { handleLink, reconnectOrRefresh, reopenServerPage, route, setNetworkOnline } from "./shell";
 import { checkForUpdatesIfDue } from "./update";
 
+const WIDGET_REFRESH_DELAY_MS = 5000;
+
 let started = false;
 
 export function startShell() {
@@ -32,7 +34,7 @@ export function startShell() {
     appState = next;
     if (!resumed) return;
     log("app resumed");
-    refreshInboxWidgets();
+    setTimeout(refreshInboxWidgets, WIDGET_REFRESH_DELAY_MS);
     void reconnectOrRefresh("resume");
     void checkForUpdatesIfDue("resume");
   });

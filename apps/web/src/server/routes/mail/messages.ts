@@ -74,8 +74,12 @@ export const messagesRouter = {
       const { mail } = context;
 
       try {
+        const started = Date.now();
         const adapter = mail.adapter;
         const data = await adapter.listMessages(input.folder, input.pageToken, input.limit);
+        console.info(
+          `[mail/messages] list ${input.folder}${input.pageToken ? " (next page)" : ""}: ${data.emails?.length ?? 0} of ${input.limit} in ${Date.now() - started} ms${data.mailboxErrors?.length ? `, ${data.mailboxErrors.length} mailbox errors` : ""}`,
+        );
 
         const byMailbox = groupByMailbox(mail, data.emails ?? []);
 

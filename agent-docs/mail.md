@@ -250,6 +250,12 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
 - **Gmail bursts go through one lane per account** (`gmailCall` in `src/mail/providers/gmail-throttle.ts`): a list page reads each message with its own request, and Google limits both the rate and the number of requests in flight per user.
   - The lane bounds the requests in flight for one access token across every caller in the process (a page load, a widget refresh, a watcher), and retries a rate-limit answer a few times with a growing, jittered wait before the mailbox fails.
   - A mailbox that still fails in `all` is logged under `[mail-aggregate]` with its sanitized reason, because the list only names it.
+  - Each retry logs `[gmail] rate limited, retry …`, and `mail.messages.list` logs `[mail/messages] list …` with its duration.
+- **A Gmail folder list reads only the messages it has not seen** (`gmailListCache` in `src/mail/providers/gmail-list-cache.ts`, keyed by mailbox id, in process memory).
+  - It keeps each message's headers and snippet, which never change, and its labels; before a list it replays the account's history since its `historyId` (deletions, labels added and removed), so read, starred and category state stay current.
+  - A history read that fails or runs past a few pages drops the mailbox's entries and starts again from `getProfile`'s `historyId`; the cache holds at most 50 mailboxes and 1000 messages each, oldest first out.
+  - Search lists read every message, as before. Each list logs `[gmail] listed …` with how many came from the cache.
+- **The mail list asks for 25 messages first and 50 per later page** (`FIRST_PAGE_SIZE`, `PAGE_SIZE` in `src/mail/mail-cache.ts`), because each uncached Gmail message is its own request.
 - **IMAP threading is synthesized.** `threadId` is the first Message-ID in `References`, else the message's own, computed from the envelope fetch with no extra round trip.
 - **IMAP sending.** SMTP does not file sent mail, so every send APPENDs to `\Sent` itself; a failed APPEND logs and still reports success, because the send succeeded.
 

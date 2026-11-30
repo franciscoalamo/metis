@@ -1,5 +1,7 @@
 package expo.modules.metisshell
 
+import android.os.Handler
+import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -8,12 +10,15 @@ import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
+private const val WIDGET_START_DELAY_MS = 5000L
+
 class MetisShellModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MetisShell")
 
     OnCreate {
-      appContext.reactContext?.let { InboxWidgetLive.sync(it) }
+      val context = appContext.reactContext?.applicationContext ?: return@OnCreate
+      Handler(Looper.getMainLooper()).postDelayed({ InboxWidgetLive.sync(context) }, WIDGET_START_DELAY_MS)
     }
 
     Function("rememberWidgetMailbox") { server: String, workspaceSlug: String, mailboxSlug: String ->

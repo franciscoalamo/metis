@@ -1,4 +1,4 @@
-import { auth, gmail as gmailApi } from "@googleapis/gmail";
+import { auth, gmail as gmailApi, type gmail_v1 } from "@googleapis/gmail";
 import { decodeHTML } from "entities";
 
 import { bind } from "@/lib/bind";
@@ -20,12 +20,14 @@ import {
 import type { MailAdapter, MailChanges } from "../adapter";
 import { isMixedMultipart, type MessageHeaders, pickHeaders } from "../headers";
 import { decodeMimeHeader, parseRecipientList } from "../recipients";
+import { type CachedEmail, gmailListCache } from "./gmail-list-cache";
 import { gmailCall } from "./gmail-throttle";
 
-export function gmailMail(accessToken: string): MailAdapter {
+export function gmailMail(accessToken: string, cacheKey?: string): MailAdapter {
   return bind<MailAdapter, string>(
     {
-      listMessages,
+      listMessages: (token: string, folder: MailFolder, pageToken?: string, max?: number) =>
+        listMessages(token, folder, pageToken, max, cacheKey),
       getMessage,
       sendMessage,
       deleteMessage,
@@ -141,6 +143,7 @@ async function listMessages(
   folder: MailFolder,
   pageToken?: string,
   maxResults = 50,
+  cacheKey?: string,
 ): Promise<MessagesResponse> {
   const params: Record<string, unknown> = {
     userId: "me",
@@ -152,7 +155,7 @@ async function listMessages(
     params.labelIds = [LABEL_MAP[folder]];
   }
   if (pageToken) params.pageToken = pageToken;
-  return listPage(accessToken, params, folder);
+  return listPage(accessToken, params, folder, cacheKey);
 }
 
 function gmailValue(text: string): string {
@@ -239,10 +242,13 @@ async function listPage(
   accessToken: string,
   params: Record<string, unknown>,
   folder: MailFolder | null,
+  cacheKey?: string,
 ): Promise<MessagesResponse> {
+  const started = Date.now();
   const gmail = getGmailClient(accessToken);
-  const listRes = await gmail.users.messages.list(params);
-  const messages = listRes.data.messages ?? [];
+  const cache = cacheKey ? await gmailListCache(cacheKey, gmail, accessToken) : null;
+  const listRes = await gmailCall(accessToken, () => gmail.users.messages.list(params));
+  const messages = (listRes.data.messages ?? []).flatMap((m) => (m.id ? [m.id] : []));
 
   if (messages.length === 0) {
     return {
@@ -251,13 +257,13 @@ async function listPage(
     };
   }
 
+  const missing = cache ? messages.filter((id) => !cache.get(id)) : messages;
   const detailed = await Promise.all(
-    messages.map((m) =>
+    missing.map((id) =>
       gmailCall(accessToken, () =>
         gmail.users.messages.get({
           userId: "me",
-          // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.list responses always populate it.
-          id: m.id!,
+          id,
           format: "metadata",
           metadataHeaders: [
             "From",
@@ -274,41 +280,63 @@ async function listPage(
       ),
     ),
   );
-
-  const emails: Email[] = detailed.map((res) => {
+  const fetched = new Map<string, { email: CachedEmail; labels: string[] }>();
+  for (const res of detailed) {
     const msg = res.data;
-    const headers = msg.payload?.headers ?? [];
-    const fromEntry = parseRecipientList(getHeader(headers, "From"))[0];
-    const toEntries = parseRecipientList(getHeader(headers, "To"));
-    const ccEntries = parseRecipientList(getHeader(headers, "Cc"));
-    return {
-      messageIdHeader: getHeader(headers, "Message-ID") || undefined,
-      references: getHeader(headers, "References") || undefined,
-      replyTo: parseRecipientList(getHeader(headers, "Reply-To")),
-      // oxlint-disable-next-line typescript/no-non-null-assertion --googleapis types Message.id as nullable for request bodies, but messages.get / threads.get responses always populate it.
-      id: msg.id!,
-      threadId: msg.threadId ?? undefined,
-      from: fromEntry?.email ?? "",
-      fromName: fromEntry?.name ?? "",
-      to: toEntries.map((r) => r.email),
-      cc: ccEntries.map((r) => r.email),
-      toRecipients: toEntries,
-      ccRecipients: ccEntries,
-      subject: decodeMimeHeader(getHeader(headers, "Subject")) || "(no subject)",
-      snippet: decodeHTML(msg.snippet ?? ""),
-      date: getHeader(headers, "Date"),
-      isRead: !(msg.labelIds ?? []).includes("UNREAD"),
-      isStarred: (msg.labelIds ?? []).includes("STARRED"),
-      labels: msg.labelIds ?? [],
-      provider: "google",
-      folder: folder ?? folderFromLabels(msg.labelIds ?? []),
-      hasAttachments: isMixedMultipart(getHeader(headers, "Content-Type")),
-    };
+    if (!msg.id) continue;
+    const entry = { email: cachedEmail(msg, msg.id), labels: msg.labelIds ?? [] };
+    fetched.set(msg.id, entry);
+    cache?.put(msg.id, entry.email, entry.labels);
+  }
+
+  const emails: Email[] = messages.flatMap((id) => {
+    const entry = fetched.get(id) ?? cache?.get(id);
+    if (!entry) return [];
+    return [
+      {
+        ...entry.email,
+        isRead: !entry.labels.includes("UNREAD"),
+        isStarred: entry.labels.includes("STARRED"),
+        labels: entry.labels,
+        folder: folder ?? folderFromLabels(entry.labels),
+      },
+    ];
   });
+
+  if (cache) {
+    console.info(
+      `[gmail] listed ${messages.length} messages: ${messages.length - missing.length} cached, ${missing.length} fetched, history ${cache.history}, ${Date.now() - started} ms`,
+    );
+  }
 
   return {
     emails,
     nextPageToken: listRes.data.nextPageToken ?? undefined,
+  };
+}
+
+function cachedEmail(msg: gmail_v1.Schema$Message, id: string): CachedEmail {
+  const headers = msg.payload?.headers ?? [];
+  const fromEntry = parseRecipientList(getHeader(headers, "From"))[0];
+  const toEntries = parseRecipientList(getHeader(headers, "To"));
+  const ccEntries = parseRecipientList(getHeader(headers, "Cc"));
+  return {
+    messageIdHeader: getHeader(headers, "Message-ID") || undefined,
+    references: getHeader(headers, "References") || undefined,
+    replyTo: parseRecipientList(getHeader(headers, "Reply-To")),
+    id,
+    threadId: msg.threadId ?? undefined,
+    from: fromEntry?.email ?? "",
+    fromName: fromEntry?.name ?? "",
+    to: toEntries.map((r) => r.email),
+    cc: ccEntries.map((r) => r.email),
+    toRecipients: toEntries,
+    ccRecipients: ccEntries,
+    subject: decodeMimeHeader(getHeader(headers, "Subject")) || "(no subject)",
+    snippet: decodeHTML(msg.snippet ?? ""),
+    date: getHeader(headers, "Date"),
+    provider: "google",
+    hasAttachments: isMixedMultipart(getHeader(headers, "Content-Type")),
   };
 }
 
