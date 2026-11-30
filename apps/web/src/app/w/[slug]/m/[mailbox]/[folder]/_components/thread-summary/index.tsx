@@ -169,7 +169,10 @@ export function ThreadSummaryCards({
   }
   return (
     <SummaryActionsProvider value={actions}>
-      <section aria-label="Summary" className="my-4 flex items-center gap-2">
+      <section
+        aria-label="Summary"
+        className="my-4 flex items-center gap-2 *:data-[slot=summary-compact]:flex-wrap *:data-[slot=summary-compact]:gap-y-1 **:data-[slot=summary-compact]:*:max-w-full"
+      >
         <JSONUIProvider registry={compactRegistry}>
           <Renderer spec={cleaned} registry={compactRegistry} />
         </JSONUIProvider>
