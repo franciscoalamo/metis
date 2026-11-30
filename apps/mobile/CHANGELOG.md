@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Changed
+
+- Inbox widgets wait a few seconds after the app opens before updating, so the app's own inbox loads first.
+
 ## Releases
 
 - [0.1.3](../../releases/mobile-v0.1.3.md) - 2026-11-30

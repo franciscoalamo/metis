@@ -68,8 +68,11 @@ function credentialEmail(auth: ConnectionAuth): string {
 const gateway = (auth: ConnectionAuth) =>
   gatewayMail(gatewayTarget(gatewayCredentials(auth)), credentialEmail(auth));
 
-const MAIL_ADAPTERS: Record<MailProvider, (auth: ConnectionAuth) => MailAdapter> = {
-  google: (auth) => gmailMail(oauthToken(auth)),
+const MAIL_ADAPTERS: Record<
+  MailProvider,
+  (auth: ConnectionAuth, mailboxId: string) => MailAdapter
+> = {
+  google: (auth, mailboxId) => gmailMail(oauthToken(auth), mailboxId),
   microsoft: (auth) => microsoftMail(oauthToken(auth)),
   zoho: (auth) => zohoMail({ accessToken: oauthToken(auth), email: auth.email }),
   imap: (auth) => imapMail(imapCredentials(auth), credentialEmail(auth)),
@@ -83,7 +86,7 @@ export function getMailAdapter(
   auth: ConnectionAuth,
   mailboxId: string,
 ): MailAdapter {
-  const adapter = followMoves(MAIL_ADAPTERS[provider](auth), mailboxId);
+  const adapter = followMoves(MAIL_ADAPTERS[provider](auth, mailboxId), mailboxId);
   return {
     ...adapter,
     sendMessage: async (payload) => {
