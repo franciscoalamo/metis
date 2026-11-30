@@ -6,12 +6,9 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
-### Changed
-
-- The inbox opens faster: the first page loads 25 messages instead of 100, Gmail mailboxes fetch only messages the server has not read before, and the last inbox you saw shows immediately while it refreshes. The server log notes how long each mail list took and any Gmail rate-limit retries.
-
 ## Releases
 
+- [0.4.6](../../releases/app-v0.4.6.md) - 2026-11-30
 - [0.4.5](../../releases/app-v0.4.5.md) - 2026-11-30
 - [0.4.4](../../releases/app-v0.4.4.md) - 2026-11-30
 - [0.4.3](../../releases/app-v0.4.3.md) - 2026-11-30
