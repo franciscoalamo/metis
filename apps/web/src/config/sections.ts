@@ -11,13 +11,12 @@ import {
   type InstanceSection,
 } from "./schema";
 
-export const INSTANCE_SECTIONS: readonly InstanceSection[] =
-  CONFIG_SECTIONS satisfies readonly InstanceSection[];
+type ExhaustiveSections = [Exclude<InstanceSection, ConfigSection>] extends [never]
+  ? readonly InstanceSection[]
+  : never;
 
-const SECTIONS_ARE_EXHAUSTIVE: [Exclude<InstanceSection, ConfigSection>] extends [never]
-  ? true
-  : never = true;
-void SECTIONS_ARE_EXHAUSTIVE;
+export const INSTANCE_SECTIONS: readonly InstanceSection[] =
+  CONFIG_SECTIONS satisfies ExhaustiveSections;
 
 export const SECTION_ENV_VARS: Record<InstanceSection, string[]> = {
   llm: [
