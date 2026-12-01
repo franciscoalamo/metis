@@ -14,7 +14,11 @@ import Constants from "expo-constants";
 import { Alert, Linking, Platform } from "react-native";
 import { create } from "zustand";
 
-import { installUpdate } from "@/modules/metis-shell";
+import {
+  addUpdateProgressListener,
+  installUpdate,
+  type UpdateProgress,
+} from "@/modules/metis-shell";
 
 import { log } from "./log";
 import { readSettings } from "./settings";
@@ -26,9 +30,14 @@ const githubRepo = configuredRepo.success ? configuredRepo.data : null;
 export const updateSource = githubRepo ? `github.com/${githubRepo}` : "downloads.trymetis.email";
 export const installsInApp = githubRepo !== null;
 
-export const useUpdate = create<{ status: UpdateStatus; installing: boolean }>(() => ({
+export const useUpdate = create<{
+  status: UpdateStatus;
+  installing: boolean;
+  progress: UpdateProgress | null;
+}>(() => ({
   status: { state: "idle" },
   installing: false,
+  progress: null,
 }));
 
 let running: Promise<UpdateStatus> | null = null;
@@ -45,10 +54,11 @@ async function latestVersion(): Promise<string | null> {
 
 async function installLatest(apk: ApkRelease): Promise<void> {
   if (useUpdate.getState().installing) return;
-  useUpdate.setState({ installing: true });
+  useUpdate.setState({ installing: true, progress: null });
   log("update install started", { version: apk.version });
+  const subscription = addUpdateProgressListener((progress) => useUpdate.setState({ progress }));
   try {
-    const result = await installUpdate(apk.url, apk.sha256);
+    const result = await installUpdate(apk.url, apk.sha256, apk.version);
     if (result === "permission") {
       Alert.alert(
         "Allow installing updates",
@@ -60,7 +70,8 @@ async function installLatest(apk: ApkRelease): Promise<void> {
     log("update install failed", { message });
     Alert.alert("Could not download the update", message);
   } finally {
-    useUpdate.setState({ installing: false });
+    subscription.remove();
+    useUpdate.setState({ installing: false, progress: null });
   }
 }
 

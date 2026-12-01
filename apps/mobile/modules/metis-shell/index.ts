@@ -1,14 +1,21 @@
-import { NativeModule, requireNativeModule } from "expo";
+import { type EventSubscription, NativeModule, requireNativeModule } from "expo";
 import { Platform } from "react-native";
 
-declare class MetisShellModule extends NativeModule {
+export interface UpdateProgress {
+  downloaded: number;
+  total: number;
+}
+
+declare class MetisShellModule extends NativeModule<{
+  onUpdateProgress: (progress: UpdateProgress) => void;
+}> {
   clearStorageData(): Promise<void>;
   clearCache(): Promise<void>;
   rememberWidgetMailbox(server: string, workspaceSlug: string, mailboxSlug: string): void;
   clearInboxWidgets(): void;
   refreshInboxWidgets(): void;
   setMailNotifications(enabled: boolean): void;
-  installUpdate(url: string, sha256: string): Promise<"installing" | "permission">;
+  installUpdate(url: string, sha256: string, version: string): Promise<"installing" | "permission">;
 }
 
 const MetisShell = requireNativeModule<MetisShellModule>("MetisShell");
@@ -39,8 +46,18 @@ export function refreshInboxWidgets(): void {
   if (Platform.OS === "android") MetisShell.refreshInboxWidgets();
 }
 
-export function installUpdate(url: string, sha256: string): Promise<"installing" | "permission"> {
-  return MetisShell.installUpdate(url, sha256);
+export function installUpdate(
+  url: string,
+  sha256: string,
+  version: string,
+): Promise<"installing" | "permission"> {
+  return MetisShell.installUpdate(url, sha256, version);
+}
+
+export function addUpdateProgressListener(
+  listener: (progress: UpdateProgress) => void,
+): EventSubscription {
+  return MetisShell.addListener("onUpdateProgress", listener);
 }
 
 export function setMailNotifications(enabled: boolean): void {
