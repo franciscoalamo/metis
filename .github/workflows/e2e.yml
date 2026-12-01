@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,8 +21,6 @@ jobs:
     name: e2e image cache
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    env:
-      COMPOSE_FILE: compose.yml:compose.cache.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -30,10 +28,12 @@ jobs:
 
       - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
 
+      - name: Write the cache settings
+        run: .github/scripts/e2e-build-cache.sh write
+
       - name: Build the stack's images into the cache
-        run: |
-          .github/scripts/e2e-build-cache.sh write
-          cd e2e && docker compose --env-file .env.fixture build
+        working-directory: e2e
+        run: docker compose --env-file .env.fixture build
 
   suite:
     name: e2e (${{ matrix.suite }})
@@ -55,8 +55,6 @@ jobs:
             run: bun run test:api --project mcp --project rpc --project gateway
           - suite: api 2
             run: bun run test:api --project system --project workflows
-    env:
-      COMPOSE_FILE: compose.yml:compose.cache.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -73,10 +71,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Read the cache settings
+        run: .github/scripts/e2e-build-cache.sh read
+
       - name: Start the stack
-        run: |
-          .github/scripts/e2e-build-cache.sh read
-          cd e2e && bun run down && bun run up
+        working-directory: e2e
+        run: bun run down && bun run up
 
       - name: Run the ${{ matrix.suite }} suite
         working-directory: e2e
