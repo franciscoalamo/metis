@@ -30,6 +30,7 @@ import {
   updatesSupported,
   useUpdate,
 } from "@/lib/update";
+import type { UpdateProgress } from "@/modules/metis-shell";
 
 function Panel({
   title,
@@ -122,6 +123,37 @@ async function setMailNotifications(enabled: boolean) {
   updateSettings({ mailNotifications: enabled });
 }
 
+function megabytes(bytes: number): string {
+  return `${(bytes / 1_048_576).toFixed(1)} MB`;
+}
+
+function percentOf(progress: UpdateProgress | null): number | null {
+  if (!progress || progress.total <= 0) return null;
+  return Math.min(100, Math.floor((progress.downloaded * 100) / progress.total));
+}
+
+function progressLabel(progress: UpdateProgress | null): string {
+  const percent = percentOf(progress);
+  return percent === null ? "Downloading…" : `${percent}%`;
+}
+
+function DownloadProgress({ progress }: { progress: UpdateProgress | null }) {
+  const percent = percentOf(progress);
+  const text = !progress
+    ? "Starting the download…"
+    : percent === null
+      ? `Downloaded ${megabytes(progress.downloaded)}`
+      : `Downloaded ${megabytes(progress.downloaded)} of ${megabytes(progress.total)}`;
+  return (
+    <View className="mt-1 gap-1.5">
+      <Text className="text-xs text-muted-foreground">{text}</Text>
+      <View className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <View className="h-full rounded-full bg-primary" style={{ width: `${percent ?? 0}%` }} />
+      </View>
+    </View>
+  );
+}
+
 async function checkNow() {
   markAnnounced(await checkForUpdates());
 }
@@ -149,6 +181,7 @@ export default function SettingsScreen() {
   const server = useShell((state) => state.server);
   const update = useUpdate((state) => state.status);
   const installing = useUpdate((state) => state.installing);
+  const progress = useUpdate((state) => state.progress);
   const [cacheStatus, setCacheStatus] = useState("Keeps you signed in.");
 
   async function onClearCache() {
@@ -311,12 +344,18 @@ export default function SettingsScreen() {
               <Row
                 first
                 title="Updates"
-                description={updateText(update, Application.nativeApplicationVersion ?? "unknown")}
+                description={
+                  installing ? (
+                    <DownloadProgress progress={progress} />
+                  ) : (
+                    updateText(update, Application.nativeApplicationVersion ?? "unknown")
+                  )
+                }
               >
                 {update.state === "available" ? (
                   <Button disabled={installing} onPress={downloadUpdate}>
                     <Text>
-                      {installing ? "Downloading…" : installsInApp ? "Update" : "Download"}
+                      {installing ? progressLabel(progress) : installsInApp ? "Update" : "Download"}
                     </Text>
                   </Button>
                 ) : (

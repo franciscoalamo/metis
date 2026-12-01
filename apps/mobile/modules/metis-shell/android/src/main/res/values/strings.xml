@@ -18,5 +18,8 @@
   <string name="metis_widget_live_title">Inbox widget</string>
   <string name="metis_widget_live_text">Listening for new mail</string>
   <string name="metis_mail_channel">New mail</string>
+  <string name="metis_update_channel">App updates</string>
+  <string name="metis_update_channel_description">Shows the progress of a Metis Suite update while it downloads.</string>
+  <string name="metis_update_downloading">Downloading Metis Suite %1$s</string>
   <string name="metis_mail_channel_description">Important new messages in the mailboxes your inbox widgets show.</string>
 </resources>

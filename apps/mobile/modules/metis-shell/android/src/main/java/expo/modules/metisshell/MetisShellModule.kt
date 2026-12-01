@@ -16,6 +16,8 @@ class MetisShellModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MetisShell")
 
+    Events("onUpdateProgress")
+
     OnCreate {
       val context = appContext.reactContext?.applicationContext ?: return@OnCreate
       Handler(Looper.getMainLooper()).postDelayed({ InboxWidgetLive.sync(context) }, WIDGET_START_DELAY_MS)
@@ -40,9 +42,11 @@ class MetisShellModule : Module() {
       }
     }
 
-    AsyncFunction("installUpdate") { url: String, sha256: String ->
+    AsyncFunction("installUpdate") { url: String, sha256: String, version: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("no app context")
-      AppUpdater.install(context, appContext.currentActivity, url, sha256)
+      AppUpdater.install(context, appContext.currentActivity, url, sha256, version) { downloaded, total ->
+        sendEvent("onUpdateProgress", mapOf("downloaded" to downloaded.toDouble(), "total" to total.toDouble()))
+      }
     }
 
     AsyncFunction("clearStorageData") { promise: Promise ->
