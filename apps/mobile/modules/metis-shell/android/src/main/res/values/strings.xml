@@ -2,7 +2,13 @@
   <string name="metis_widget_name">Metis inbox</string>
   <string name="metis_widget_description">Recent emails from a Metis mailbox</string>
   <string name="metis_widget_title">Metis inbox</string>
-  <string name="metis_widget_choose">Choose a mailbox</string>
+  <string name="metis_widget_choose">Choose an inbox</string>
+  <string name="metis_widget_choose_hint">The widget shows the latest emails from the inbox you pick.</string>
+  <string name="metis_widget_loading">Loading your mailboxes…</string>
+  <string name="metis_widget_offline">Could not reach your server. Showing inboxes you opened recently.</string>
+  <string name="metis_widget_all_inboxes">All inboxes</string>
+  <string name="metis_widget_all_inboxes_detail">All %1$d mailboxes in this workspace, together</string>
+  <string name="metis_widget_no_mailboxes">No mailboxes in this workspace yet</string>
   <string name="metis_widget_setup">Open a mailbox in Metis, then choose it here. Email previews will be visible on your home screen.</string>
   <string name="metis_widget_open">Open Metis</string>
   <string name="metis_widget_no_mail">Your inbox is empty</string>
@@ -22,4 +28,8 @@
   <string name="metis_update_channel_description">Shows the progress of a Metis Suite update while it downloads.</string>
   <string name="metis_update_downloading">Downloading Metis Suite %1$s</string>
   <string name="metis_mail_channel_description">Important new messages in the mailboxes your inbox widgets show.</string>
+  <string name="metis_update_available_channel">App updates</string>
+  <string name="metis_update_available_channel_description">Tells you when a new version of Metis Suite is ready to install.</string>
+  <string name="metis_update_available_title">Metis Suite %1$s is available</string>
+  <string name="metis_update_available_text">Tap to download and install the update.</string>
 </resources>

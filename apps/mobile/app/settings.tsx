@@ -28,6 +28,7 @@ import {
   markAnnounced,
   updateSource,
   updatesSupported,
+  syncUpdateChecks,
   useUpdate,
 } from "@/lib/update";
 import type { UpdateProgress } from "@/modules/metis-shell";
@@ -229,12 +230,13 @@ export default function SettingsScreen() {
             {updatesSupported ? (
               <Row
                 title="Check for updates"
-                description={`Asks ${updateSource} once a day whether a newer version exists. Your server is never contacted.`}
+                description={`Asks ${updateSource} every hour whether a newer version exists, and notifies you when one does. Your server is never contacted.`}
               >
                 <Switch
                   checked={settings.checkForUpdates}
                   onCheckedChange={(next) => {
                     updateSettings({ checkForUpdates: next });
+                    syncUpdateChecks();
                     if (next) void checkNow();
                   }}
                 />

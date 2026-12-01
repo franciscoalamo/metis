@@ -16,6 +16,8 @@ declare class MetisShellModule extends NativeModule<{
   refreshInboxWidgets(): void;
   setMailNotifications(enabled: boolean): void;
   installUpdate(url: string, sha256: string, version: string): Promise<"installing" | "permission">;
+  setUpdateChecks(repo: string | null, enabled: boolean): void;
+  markUpdateAnnounced(version: string): void;
 }
 
 const MetisShell = requireNativeModule<MetisShellModule>("MetisShell");
@@ -58,6 +60,14 @@ export function addUpdateProgressListener(
   listener: (progress: UpdateProgress) => void,
 ): EventSubscription {
   return MetisShell.addListener("onUpdateProgress", listener);
+}
+
+export function setUpdateChecks(repo: string | null, enabled: boolean): void {
+  if (Platform.OS === "android") MetisShell.setUpdateChecks(repo, enabled);
+}
+
+export function markUpdateAnnounced(version: string): void {
+  if (Platform.OS === "android") MetisShell.markUpdateAnnounced(version);
 }
 
 export function setMailNotifications(enabled: boolean): void {

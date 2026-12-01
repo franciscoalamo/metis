@@ -42,6 +42,14 @@ class MetisShellModule : Module() {
       }
     }
 
+    Function("setUpdateChecks") { repo: String?, enabled: Boolean ->
+      appContext.reactContext?.let { UpdateCheck.schedule(it.applicationContext, repo, enabled) }
+    }
+
+    Function("markUpdateAnnounced") { version: String ->
+      appContext.reactContext?.let { UpdateCheck.markAnnounced(it, version) }
+    }
+
     AsyncFunction("installUpdate") { url: String, sha256: String, version: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("no app context")
       AppUpdater.install(context, appContext.currentActivity, url, sha256, version) { downloaded, total ->

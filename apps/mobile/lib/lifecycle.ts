@@ -1,3 +1,4 @@
+import { parseDeepLink } from "@metis/shell-core/links";
 import { addEventListener } from "@react-native-community/netinfo";
 import { AppState, Linking } from "react-native";
 
@@ -6,16 +7,23 @@ import { refreshInboxWidgets, setMailNotifications } from "@/modules/metis-shell
 import { log } from "./log";
 import { readSettings } from "./settings";
 import { handleLink, reconnectOrRefresh, reopenServerPage, route, setNetworkOnline } from "./shell";
-import { checkForUpdatesIfDue } from "./update";
+import { checkForUpdatesIfDue, openUpdateFromNotification, syncUpdateChecks } from "./update";
 
 const WIDGET_REFRESH_DELAY_MS = 5000;
 
 let started = false;
 
+function isUpdateLink(link: string | null | undefined): boolean {
+  if (!link || parseDeepLink(link)?.kind !== "update") return false;
+  void openUpdateFromNotification();
+  return true;
+}
+
 export function startShell() {
   if (started) {
     void Linking.getInitialURL().then((link) => {
       log("app reopened", { launchedWithLink: Boolean(link) });
+      if (isUpdateLink(link)) return;
       if (link) void handleLink(link, "reopen");
       else reopenServerPage();
     });
@@ -23,6 +31,7 @@ export function startShell() {
   }
   started = true;
   setMailNotifications(readSettings().mailNotifications);
+  syncUpdateChecks();
 
   addEventListener((state) => {
     setNetworkOnline(state.isConnected !== false);
@@ -40,13 +49,13 @@ export function startShell() {
   });
 
   Linking.addEventListener("url", ({ url }) => {
-    void handleLink(url, "open-url");
+    if (!isUpdateLink(url)) void handleLink(url, "open-url");
   });
 
   void Linking.getInitialURL().then(async (link) => {
     log("app started", { launchedWithLink: Boolean(link) });
-    if (!link || !(await handleLink(link, "launch"))) await route();
+    const update = isUpdateLink(link);
+    if (!link || update || !(await handleLink(link, "launch"))) await route();
+    if (!update) void checkForUpdatesIfDue("start");
   });
-
-  void checkForUpdatesIfDue("start");
 }

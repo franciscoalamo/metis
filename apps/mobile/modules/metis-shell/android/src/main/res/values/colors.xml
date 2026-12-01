@@ -5,4 +5,11 @@
   <color name="metis_widget_accent">#087F6B</color>
   <color name="metis_widget_divider">#E5E5E5</color>
   <color name="metis_widget_tag_background">#EDEDED</color>
+  <color name="metis_picker_background">#FFFFFF</color>
+  <color name="metis_picker_foreground">#171717</color>
+  <color name="metis_picker_muted">#737373</color>
+  <color name="metis_picker_border">#E5E5E5</color>
+  <color name="metis_picker_row">#FAFAFA</color>
+  <color name="metis_picker_accent">#087F6B</color>
+  <color name="metis_picker_accent_soft">#E3F2EF</color>
 </resources>

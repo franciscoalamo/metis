@@ -4,7 +4,8 @@ export const SETTINGS_PATH = "/native/settings";
 
 export type DeepLink =
   | { kind: "auth"; code: string; state: string }
-  | { kind: "open"; path: string };
+  | { kind: "open"; path: string }
+  | { kind: "update" };
 
 export function safePath(value: string | null): string | null {
   if (!value) return null;
@@ -34,6 +35,8 @@ export function parseDeepLink(raw: string): DeepLink | null {
     const path = safePath(url.searchParams.get("path"));
     return path ? { kind: "open", path } : null;
   }
+
+  if (url.hostname === "update") return { kind: "update" };
 
   return null;
 }
