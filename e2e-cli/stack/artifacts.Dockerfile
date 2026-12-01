@@ -16,12 +16,12 @@ RUN set -eu; \
     done; \
     cp "/out/cli/v$CLI_NEXT_VERSION/metis-linux-$TARGETARCH" "/out/cli/v$CLI_NEXT_VERSION/SHA256SUMS" /out/cli/
 
-FROM oven/bun:1-alpine@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f AS cloudflare-pruner
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS cloudflare-pruner
 WORKDIR /app
 COPY . .
 RUN bunx turbo@2.11.7 prune @metis/gateway-cloudflare --docker
 
-FROM oven/bun:1-alpine@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f AS cloudflare-deps
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS cloudflare-deps
 WORKDIR /app
 COPY --from=cloudflare-pruner /app/out/json/ .
 RUN bun install --frozen-lockfile
@@ -33,12 +33,12 @@ WORKDIR /app/apps/gateway-cloudflare
 ENV WRANGLER_SEND_METRICS=false
 RUN node node_modules/wrangler/bin/wrangler.js deploy --dry-run --outdir dist
 
-FROM oven/bun:1-alpine@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f AS ses-pruner
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS ses-pruner
 WORKDIR /app
 COPY . .
 RUN bunx turbo@2.11.7 prune @metis/gateway-ses --docker
 
-FROM oven/bun:1-alpine@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f AS ses
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS ses
 WORKDIR /app
 COPY --from=ses-pruner /app/out/json/ .
 RUN bun install --frozen-lockfile
@@ -46,7 +46,7 @@ COPY --from=ses-pruner /app/out/full/ .
 WORKDIR /app/apps/gateway-ses
 RUN bun run build
 
-FROM oven/bun:1-alpine@sha256:d888c0ae6c86d7866ff10c5aafdd9077b36aee6455b33dd270fb93c0dd5cef6f AS zips
+FROM oven/bun:1-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS zips
 RUN apk add --no-cache zip
 ARG GATEWAY_CLOUDFLARE_VERSION
 ARG GATEWAY_SES_VERSION
