@@ -167,19 +167,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.DOWNLOADS_R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.DOWNLOADS_R2_SECRET_ACCESS_KEY }}
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_BUCKET: ${{ secrets.DOWNLOADS_R2_BUCKET }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - name: Install the release tooling
-        run: bun install --frozen-lockfile --filter @metis/releases
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: mobile-*
@@ -192,14 +180,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" out/metis-suite-universal-linux-android.apk --repo "$GITHUB_REPOSITORY" --clobber
-
-      - name: Upload to R2
-        if: env.R2_BUCKET != ''
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-          LATEST: ${{ needs.release.outputs.latest }}
-          TRACK: mobile
-          VERSION_MANIFEST: true
-        run: |
-          .github/scripts/r2-upload.sh out "mobile/v$VERSION/" mobile/latest/ \
-            metis-suite-universal-linux-android.apk

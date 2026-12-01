@@ -11,7 +11,7 @@ See also [AGENTS.md](../AGENTS.md), [cli.md](cli.md), [updater.md](updater.md), 
 | The server's services           | `apps/cli/internal/catalog/services.yml`, applied by `apps/cli/internal/stack` ([cli.md](cli.md))                                                                                                         |
 | Health endpoints                | `apps/web/src/app/api/livez/route.ts`, `apps/web/src/app/api/readyz/route.ts` · the database probe `apps/web/src/db/readiness.ts` → `databasesReady`                                                      |
 | Images                          | `Dockerfile` (`runner`, `worker`) · `preflight.Dockerfile` (the preflight image)                                                                                                                          |
-| Publishing                      | `.github/workflows/docker.yml` → jobs `release`, `build`, `publish` · tags `.github/scripts/image-tags.sh` (`IMAGE_NAME` for an image with its own package)                                               |
+| Publishing                      | `.github/workflows/docker.yml` → jobs `release`, `build` · tags `.github/scripts/image-tags.sh` (`IMAGE_NAME` for an image with its own package)                                                          |
 | Release notes                   | `releases/` · each track's `CHANGELOG.md` · `packages/releases/src/index.ts` (`releaseFieldsSchema`, `readReleases`, `publishedNotes`) · `packages/releases/src/cli.ts` (`cut`, `check`, `notes`, `meta`) |
 | Standalone output and tracing   | `apps/web/next.config.ts` → `output` (when `NEXT_BUILD_OUTPUT=standalone`), `outputFileTracingIncludes`                                                                                                   |
 | One-shot preflight              | `apps/web/scripts/preflight.ts`                                                                                                                                                                           |
@@ -46,7 +46,7 @@ See also [AGENTS.md](../AGENTS.md), [cli.md](cli.md), [updater.md](updater.md), 
   - `bun run release <tag>` moves `## Unreleased` into the new file and adds its list line; it never bumps versions, commits or tags.
   - `bun run release:check` runs in CI and fails on a misnamed file, frontmatter the schema rejects, empty notes, or a list that differs from the files.
 - **An app release names the oldest `metis` CLI it runs on in its file's `cli` field (`X.Y.Z`).**
-  - `bun run release:meta app-v<version>` prints `{"version":"1.4.0","minCli":"0.1.0"}` and fails when the field is missing; `docker.yml` → `release` runs it before any image builds, and `publish` writes its output to `v<version>/metis.json` ([self-host.md](self-host.md)).
+  - `bun run release:meta app-v<version>` prints `{"version":"1.4.0","minCli":"0.1.0"}` and fails when the field is missing; `docker.yml` → `release` runs it before any image builds; nothing uploads its output from this repository ([self-host.md](self-host.md)).
   - `parseRelease` refuses the field on every other track.
   - The schema keeps it optional, because release files published before it existed are never edited.
 - **What a release publishes is `publishedNotes(release)`, never the raw file.** The GitHub release body and every `v<version>/release.md` come from `bun run release:notes <tag>`, so fields reach published notes only through that function.
