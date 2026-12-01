@@ -6,12 +6,9 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
-### Added
-
-- The mail list shows a progress bar under its tabs, and the refresh button spins, while it checks for new mail over the messages already on screen.
-
 ## Releases
 
+- [0.4.8](../../releases/app-v0.4.8.md) - 2026-12-01
 - [0.4.7](../../releases/app-v0.4.7.md) - 2026-12-01
 - [0.4.6](../../releases/app-v0.4.6.md) - 2026-11-30
 - [0.4.5](../../releases/app-v0.4.5.md) - 2026-11-30
