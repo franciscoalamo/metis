@@ -25,7 +25,7 @@ const GROUPS = [
   ["decision", decisionSpecs, "1"],
   ["mcp-conformance", mcpConformanceSpecs, "1"],
   ["mcp", mcpSpecs, "1"],
-  ["drives", driveSpecs, "2"],
+  ["drives", driveSpecs, "1"],
   ["calendar", calendarSpecs, "1"],
   ["contacts", contactSpecs, "1"],
   ["mail", mailSpecs, "2"],

@@ -51,10 +51,10 @@ jobs:
             run: E2E_WRITE_PART=1 bun run test:browser
           - suite: browser 2
             run: E2E_WRITE_PART=2 bun run test:browser --project write
-          - suite: api mcp
-            run: bun run test:api --project mcp
-          - suite: api
-            run: bun run test:api --project rpc --project workflows --project gateway --project system
+          - suite: api 1
+            run: bun run test:api --project mcp --project rpc --project gateway
+          - suite: api 2
+            run: bun run test:api --project system --project workflows
     env:
       COMPOSE_FILE: compose.yml:compose.cache.yml
     steps:
