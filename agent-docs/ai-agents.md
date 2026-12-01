@@ -133,6 +133,9 @@ Paths are relative to `apps/web/`. See also [AGENTS.md](../AGENTS.md), [mcp.md](
   - Mastra types agent models against its own pinned copy, so a newer provider whose `LanguageModelV4` widened (a new finish reason) fails `tsc` on every agent's `model` and on `workspaceMemory`.
   - A caret range lets the lockfile keep a newer release than the floor, so the pins carry no `^`.
   - Bump the set when a Mastra release moves its pin: read `dependencies` of the new `@mastra/core`, then pick each package's newest release on that provider version.
+- **Chat turns reach `handleChatStream` through `toMastraMessages` in `src/mastra/chat-streams.ts`, typed as Mastra's own v7 `UIMessage`.**
+  - `@mastra/ai-sdk` bundles a copy of the `ai` v7 types that can trail the installed `ai`; a part type only the newer `ai` knows (`steering-message`) sends the call to the V5 overload and fails `tsc`.
+  - The app never sends such parts, so dropping them changes no turn.
 
 ## How it works
 

@@ -37,6 +37,19 @@ import { applyTurnEnvelopes } from "./turn-envelope";
 
 export type ChatStream = Awaited<ReturnType<typeof handleChatStream>>;
 
+type MastraChatMessage = Parameters<typeof handleChatStream>[0]["params"]["messages"][number];
+type UIMessagePart = UIMessage["parts"][number];
+
+function toMastraMessages(messages: UIMessage[]): MastraChatMessage[] {
+  return applyTurnEnvelopes(messages).map((message) => ({
+    ...message,
+    parts: message.parts.filter(
+      (part): part is Exclude<UIMessagePart, { type: "steering-message" }> =>
+        part.type !== "steering-message",
+    ),
+  }));
+}
+
 export interface ChatTurn {
   messages: UIMessage[];
   trigger?: "submit-message" | "regenerate-message";
@@ -87,7 +100,7 @@ export async function streamMailboxChat(
     agentId: "mailboxAgent",
     version: "v7",
     params: {
-      messages: applyTurnEnvelopes(turn.messages),
+      messages: toMastraMessages(turn.messages),
       trigger: turn.trigger,
     },
     defaultOptions: {
@@ -112,7 +125,7 @@ export async function streamCalendarChat(
     agentId: "calendarAgent",
     version: "v7",
     params: {
-      messages: applyTurnEnvelopes(turn.messages),
+      messages: toMastraMessages(turn.messages),
       trigger: turn.trigger,
     },
     defaultOptions: {
@@ -137,7 +150,7 @@ export async function streamContactsChat(
     agentId: "contactsAgent",
     version: "v7",
     params: {
-      messages: applyTurnEnvelopes(turn.messages),
+      messages: toMastraMessages(turn.messages),
       trigger: turn.trigger,
     },
     defaultOptions: {
@@ -162,7 +175,7 @@ export async function streamDriveChat(
     agentId: "driveAgent",
     version: "v7",
     params: {
-      messages: applyTurnEnvelopes(turn.messages),
+      messages: toMastraMessages(turn.messages),
       trigger: turn.trigger,
     },
     defaultOptions: {
@@ -196,7 +209,7 @@ export async function streamWorkspaceChat(
     agentId: "workspaceAgent",
     version: "v7",
     params: {
-      messages: applyTurnEnvelopes(turn.messages),
+      messages: toMastraMessages(turn.messages),
       trigger: turn.trigger,
     },
     defaultOptions: {
