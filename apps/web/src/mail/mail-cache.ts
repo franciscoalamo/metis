@@ -8,7 +8,7 @@ import {
   useQueries,
   useQuery,
 } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { orpc, rpc } from "@/lib/orpc";
 import { getQueryClient, refreshQueries, refreshQuery } from "@/lib/query-client";
@@ -27,6 +27,30 @@ const NO_EMAILS: Email[] = [];
 const NO_ERRORS: NonNullable<ListPage["mailboxErrors"]> = [];
 
 const removals = new Map<string, number | null>();
+
+const headRefreshes = new Map<string, number>();
+const headListeners = new Set<() => void>();
+
+function subscribeHeads(listener: () => void) {
+  headListeners.add(listener);
+  return () => headListeners.delete(listener);
+}
+
+function trackHead(key: string, delta: number) {
+  const count = (headRefreshes.get(key) ?? 0) + delta;
+  if (count > 0) headRefreshes.set(key, count);
+  else headRefreshes.delete(key);
+  for (const listener of headListeners) listener();
+}
+
+function useHeadRefreshing(queryKey: QueryKey) {
+  const key = hashKey(queryKey);
+  return useSyncExternalStore(
+    subscribeHeads,
+    () => headRefreshes.has(key),
+    () => false,
+  );
+}
 
 function refreshMessageRows() {
   void refreshQueries(rpc.mail.labels.getMap.key());
@@ -110,11 +134,13 @@ export function useMailList(
   const loadMore = useCallback(() => {
     if (!isFetching) void fetchNextPage();
   }, [isFetching, fetchNextPage]);
+  const headRefreshing = useHeadRefreshing(mailListOptions(scope, folder).queryKey);
 
   if (search) {
     return {
       emails: searched.data?.emails ?? NO_EMAILS,
       loading: searched.isFetching,
+      refreshing: searched.isFetching && Boolean(searched.data),
       hasMore: false,
       loadMore,
       mailboxErrors: searched.data?.mailboxErrors ?? NO_ERRORS,
@@ -125,6 +151,7 @@ export function useMailList(
   return {
     emails: listed,
     loading: isFetching,
+    refreshing: (isFetching && !list.isFetchingNextPage && Boolean(pages)) || headRefreshing,
     hasMore: list.hasNextPage,
     loadMore,
     mailboxErrors: pages?.[0]?.mailboxErrors ?? NO_ERRORS,
@@ -179,6 +206,7 @@ function labelListOptions(scope: MailboxScope, label: string) {
 function usePagedEmails(list: {
   data?: InfiniteData<ListPage>;
   isFetching: boolean;
+  isFetchingNextPage: boolean;
   hasNextPage: boolean;
   fetchNextPage: () => Promise<unknown>;
   error: Error | null;
@@ -193,6 +221,7 @@ function usePagedEmails(list: {
   return {
     emails,
     loading: isFetching,
+    refreshing: isFetching && !list.isFetchingNextPage && Boolean(pages),
     hasMore: list.hasNextPage,
     loadMore,
     mailboxErrors: pages?.[0]?.mailboxErrors ?? NO_ERRORS,
@@ -272,7 +301,11 @@ export async function refreshMailListHead(scope: MailboxScope, folder: MailFolde
   const { queryKey } = mailListOptions(scope, folder);
   if (!client.getQueryData(queryKey) || client.isFetching({ queryKey }) > 0) return;
   const startedAt = Date.now();
-  const page = await orpc.mail.messages.list({ ...scope, folder, limit: PAGE_SIZE });
+  const tracked = hashKey(queryKey);
+  trackHead(tracked, 1);
+  const page = await orpc.mail.messages
+    .list({ ...scope, folder, limit: PAGE_SIZE })
+    .finally(() => trackHead(tracked, -1));
   const incoming = withoutRemoved(page.emails ?? [], startedAt);
   if (incoming.length === 0) return;
   client.setQueryData(queryKey, (old) => {
@@ -453,6 +486,7 @@ export function useReadLaterList(scope: MailboxScope, search: string, fetching =
   return {
     emails,
     loading: (search ? searched.loading : saved.isFetching) || savedIds.isPending,
+    refreshing: search ? searched.refreshing : saved.isFetching && Boolean(saved.data),
     hasMore: false,
     loadMore: noMore,
     mailboxErrors: search ? searched.mailboxErrors : NO_ERRORS,
