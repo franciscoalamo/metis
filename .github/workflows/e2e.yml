@@ -5,6 +5,8 @@ on:
     types: [published]
   pull_request:
     types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +17,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  warm:
+    name: e2e image cache
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: compose.yml:compose.cache.yml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+
+      - name: Build the stack's images into the cache
+        run: |
+          .github/scripts/e2e-build-cache.sh write
+          cd e2e && docker compose --env-file .env.fixture build
+
   suite:
     name: e2e (${{ matrix.suite }})
     if: >-
@@ -26,7 +46,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [browser, api]
+        include:
+          - suite: browser 1
+            run: E2E_WRITE_PART=1 bun run test:browser
+          - suite: browser 2
+            run: E2E_WRITE_PART=2 bun run test:browser --project write
+          - suite: api mcp
+            run: bun run test:api --project mcp
+          - suite: api
+            run: bun run test:api --project rpc --project workflows --project gateway --project system
+    env:
+      COMPOSE_FILE: compose.yml:compose.cache.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -36,16 +66,21 @@ jobs:
         with:
           node-version: lts/*
 
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
       - name: Start the stack
-        working-directory: e2e
-        run: bun run down && bun run up
+        run: |
+          .github/scripts/e2e-build-cache.sh read
+          cd e2e && bun run down && bun run up
 
       - name: Run the ${{ matrix.suite }} suite
         working-directory: e2e
-        run: bun run test:${{ matrix.suite }}
+        run: ${{ matrix.run }}
 
       - name: Stack logs
         if: failure()
@@ -55,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: e2e-report-${{ matrix.suite }}
+          name: e2e-report-${{ strategy.job-index }}
           path: |
             e2e/playwright-report
             e2e/test-results
@@ -73,5 +108,5 @@ jobs:
       )
     runs-on: ubuntu-latest
     steps:
-      - name: Both suites passed
+      - name: Every suite passed
         run: test "${{ needs.suite.result }}" = success

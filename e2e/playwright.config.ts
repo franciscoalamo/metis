@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 import { ANA_STATE, APP } from "./tests/harness";
+import { WRITE_PART } from "./tests/write/parts";
 
 export default defineConfig({
   testDir: "tests",
@@ -36,7 +37,7 @@ export default defineConfig({
     {
       name: "write",
       testMatch: /write\/order\.list\.ts/,
-      dependencies: ["read"],
+      dependencies: WRITE_PART === "2" ? ["setup"] : ["read"],
       timeout: 12 * 60_000,
       workers: 1,
       use: { storageState: ANA_STATE },
