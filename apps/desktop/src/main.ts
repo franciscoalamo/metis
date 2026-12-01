@@ -294,7 +294,7 @@ async function handleLink(raw: string, source: string): Promise<boolean> {
     kind: link?.kind ?? "invalid",
     paired: Boolean(server),
   });
-  if (!link || !server) return false;
+  if (!link || !server || link.kind === "update") return false;
   focus();
 
   if (link.kind === "open") {

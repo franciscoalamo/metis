@@ -17,6 +17,10 @@ describe("parseDeepLink", () => {
     expect(parseDeepLink("metis-suite://auth?code=&state=def")).toBeNull();
   });
 
+  test("reads an update link", () => {
+    expect(parseDeepLink("metis-suite://update")).toEqual({ kind: "update" });
+  });
+
   test("reads an open link with a server path", () => {
     expect(parseDeepLink("metis-suite://open?path=%2Fw%2Facme%3Fx%3D1")).toEqual({
       kind: "open",

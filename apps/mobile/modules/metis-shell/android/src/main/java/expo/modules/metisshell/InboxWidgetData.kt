@@ -31,6 +31,10 @@ internal object InboxWidgetData {
 
   fun title(scope: InboxScope): String = synchronized(InboxWidgetStore) { titles[scope] } ?: scope.label()
 
+  fun rememberTitle(scope: InboxScope, title: String) = synchronized(InboxWidgetStore) { titles[scope] = title }
+
+  fun request(scope: InboxScope, procedure: String): JSONObject = fetch(scope, { true }, procedure)
+
   private fun loadTitle(scope: InboxScope, current: () -> Boolean) {
     if (synchronized(InboxWidgetStore) { scope in titles }) return
     try {

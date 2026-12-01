@@ -24,7 +24,7 @@
 		<provider android:name=".MetisUpdateFileProvider" android:authorities="${applicationId}.metisupdates" android:exported="false" android:grantUriPermissions="true">
 			<meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/metis_update_paths" />
 		</provider>
-		<activity android:name=".InboxWidgetConfigureActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light.Dialog.Alert" android:label="@string/metis_widget_name">
+		<activity android:name=".InboxWidgetConfigureActivity" android:exported="true" android:theme="@style/MetisWidgetPicker" android:label="@string/metis_widget_name">
 			<intent-filter>
 				<action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
 			</intent-filter>

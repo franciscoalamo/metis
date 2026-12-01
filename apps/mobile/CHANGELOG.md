@@ -8,6 +8,7 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Releases
 
+- [0.1.7](../../releases/mobile-v0.1.7.md) - 2026-12-01
 - [0.1.6](../../releases/mobile-v0.1.6.md) - 2026-12-01
 - [0.1.5](../../releases/mobile-v0.1.5.md) - 2026-12-01
 - [0.1.4](../../releases/mobile-v0.1.4.md) - 2026-11-30
