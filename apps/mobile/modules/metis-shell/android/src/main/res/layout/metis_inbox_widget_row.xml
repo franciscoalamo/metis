@@ -5,6 +5,10 @@
     <TextView android:id="@+id/metis_widget_unread" android:layout_width="12dp" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/metis_widget_accent" />
     <TextView android:id="@+id/metis_widget_sender" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
       android:textSize="14sp" android:textColor="@color/metis_widget_foreground" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/metis_widget_mailbox" android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:layout_marginStart="8dp" android:maxWidth="150dp" android:paddingStart="6dp" android:paddingEnd="6dp"
+      android:paddingTop="1dp" android:paddingBottom="1dp" android:textSize="10sp" android:textColor="@color/metis_widget_muted"
+      android:background="@drawable/metis_widget_tag_background" android:singleLine="true" android:ellipsize="middle" android:visibility="gone" />
   </LinearLayout>
   <TextView android:id="@+id/metis_widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="20dp"
     android:paddingStart="12dp" android:textSize="11sp" android:textColor="@color/metis_widget_muted" />

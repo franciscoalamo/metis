@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Added
+
+- In All mailboxes, each inbox widget message shows a tag with the address of the mailbox it came from.
+
 ## Releases
 
 - [0.1.5](../../releases/mobile-v0.1.5.md) - 2026-12-01

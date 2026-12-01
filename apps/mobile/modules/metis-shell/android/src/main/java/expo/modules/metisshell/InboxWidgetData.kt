@@ -175,6 +175,9 @@ internal object InboxWidgetData {
       "${DateFormat.getDateFormat(context).format(it)}  ${DateFormat.getTimeFormat(context).format(it)}"
     } ?: email.optString("date").take(80)
     views.setTextViewText(R.id.metis_widget_date, date)
+    val mailbox = if (scope.mailboxSlug == "all") email.optString("mailboxEmail").take(254) else ""
+    views.setViewVisibility(R.id.metis_widget_mailbox, if (mailbox.isBlank()) View.GONE else View.VISIBLE)
+    views.setTextViewText(R.id.metis_widget_mailbox, mailbox)
     val label = snapshot.labels[email.getString("id")]
     views.setViewVisibility(R.id.metis_widget_tag, if (label == null) View.GONE else View.VISIBLE)
     if (label != null) {
