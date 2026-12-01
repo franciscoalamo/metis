@@ -113,6 +113,11 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
 ### Recordings
 
 - **Any change to an agent's instructions or resident tools, or to anything else in a recorded LLM or decision request, needs `bun run generate:record` in `e2e/`.**
+- **Without Docker, record in GitHub Actions: the manual `E2E record` workflow (`.github/workflows/e2e-record.yml`) on the branch that needs it.**
+  - It starts the stack, writes `e2e/.env` from the repository secrets `LLM_UPSTREAM_URL`, `LLM_UPSTREAM_KEY`, `LLM_UPSTREAM_MODEL`, `LLM_UPSTREAM_PROVIDER` and `TYPESAFE_UPSTREAM_KEY`, runs `generate:record` and uploads the harness files as the `e2e-recordings` artifact.
+  - `plan` (the default) sends nothing upstream; `max_new` caps the new upstream calls.
+  - The job's token is read-only, so it never pushes: the recordings are committed from the artifact, which also starts the PR's E2E run.
+  - An upstream other than OpenRouter (any OpenAI-compatible gateway) needs `LLM_UPSTREAM_PROVIDER` empty, because the `provider` field is OpenRouter's; the credit check runs only against `openrouter.ai`.
 - **A scenario calls the function the UI's route or procedure calls, never a copy of its body.** A recorded request that differs from the UI's by one byte is a replay miss that was paid for.
   - Chats go through `src/mastra/chat-streams.ts`, classification through `classifyMessages`, smart replies through `generateSmartReplies`, assistant threads through `createAssistantThread`.
   - Only client-side behavior (the list's classify batches, the turn envelope a composer builds) is mirrored in `steps/`.

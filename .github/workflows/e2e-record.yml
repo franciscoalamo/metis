@@ -1,0 +1,109 @@
+name: E2E record
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: Only list what a run would record, sending nothing upstream
+        type: boolean
+        default: true
+      only:
+        description: Scenario ids or patterns to record (comma-separated, empty for all)
+        type: string
+        default: ""
+      max_new:
+        description: Stop before sending more than this many new requests upstream
+        type: string
+        default: "40"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-record-${{ github.ref }}
+
+jobs:
+  record:
+    name: e2e record
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Read the cache settings
+        run: .github/scripts/e2e-build-cache.sh read
+
+      - name: Start the stack
+        working-directory: e2e
+        run: bun run down && bun run up
+
+      - name: Write the upstream settings
+        if: ${{ !inputs.plan }}
+        working-directory: e2e
+        env:
+          LLM_UPSTREAM_URL: ${{ secrets.LLM_UPSTREAM_URL }}
+          LLM_UPSTREAM_KEY: ${{ secrets.LLM_UPSTREAM_KEY }}
+          LLM_UPSTREAM_MODEL: ${{ secrets.LLM_UPSTREAM_MODEL }}
+          LLM_UPSTREAM_PROVIDER: ${{ secrets.LLM_UPSTREAM_PROVIDER }}
+          TYPESAFE_UPSTREAM_KEY: ${{ secrets.TYPESAFE_UPSTREAM_KEY }}
+        run: |
+          umask 077
+          {
+            for name in LLM_UPSTREAM_URL LLM_UPSTREAM_KEY LLM_UPSTREAM_MODEL TYPESAFE_UPSTREAM_KEY; do
+              if [ -n "${!name}" ]; then echo "$name=${!name}"; fi
+            done
+            echo "LLM_UPSTREAM_PROVIDER=$LLM_UPSTREAM_PROVIDER"
+          } > .env
+
+      - name: Record
+        working-directory: e2e
+        env:
+          PLAN: ${{ inputs.plan }}
+          ONLY: ${{ inputs.only }}
+          MAX_NEW: ${{ inputs.max_new }}
+        run: |
+          args=()
+          if [ "$PLAN" = true ]; then args+=(--plan); fi
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$MAX_NEW" ]; then args+=(--max-new "$MAX_NEW"); fi
+          bun run generate:record "${args[@]}"
+
+      - name: Remove the upstream settings
+        if: always()
+        run: rm -f e2e/.env
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && !inputs.plan }}
+        with:
+          name: e2e-recordings
+          path: |
+            e2e/harness/llm-seed.json
+            e2e/harness/llm-manifest.json
+            e2e/harness/record
+            e2e/harness/mastra
+          retention-days: 7
+
+      - name: Stack logs
+        if: failure()
+        working-directory: e2e
+        run: docker compose --env-file .env.fixture logs --no-color > stack.log
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-record-logs
+          path: e2e/stack.log
+          if-no-files-found: ignore
