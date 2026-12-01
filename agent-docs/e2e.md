@@ -63,8 +63,9 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
   - `withTotp` takes a fresh code per attempt and waits out `retryAfterSec` for that limit only; any other 429 fails at once.
   - A code typed into the UI (`enterCode`) and sign-in's second factor (`clients/sign-in.ts`) are not oRPC calls and take `harness.totp()` directly.
   - The wait is the full 300 s window, so every place that holds a coded call has 12 minutes: the `rpc` and `system` projects' test timeout and the `rpc` and `mcp` projects' hook timeout in `e2e/vitest.config.ts`, the Playwright `write` project's timeout, and `e2e-cli/api/updates.test.ts`'s `afterAll`.
-- **`e2e/.env.fixture` raises only the mail and calendar session limits, through `METIS_RATELIMIT_OVERRIDES` ([orpc.md](orpc.md)).**
+- **`e2e/.env.fixture` raises only the mail and calendar session limits and the inbox labelling limit (`mailClassify`), through `METIS_RATELIMIT_OVERRIDES` ([orpc.md](orpc.md)).**
   - Every browser test runs as Ana and the read project runs four at once, so one inbox load's mail calls, cancelled ones and the Print and View original pages included, add up past 300 a minute.
+  - Every page load labels what it lists, and the list retries a 429 only after the window, past a test's 20 s wait; in CI the second write half starts its mail tests right after setup labelled the inbox, so 30 a minute ran out.
   - Every other limit keeps its default, because tests check the real values (the MCP 429, sign-in, the TOTP window).
 - **API tests share the app's rate limits, so their helpers wait out a 429 and retry.**
   - Account invites allow 10 per sender an hour (`createInvite`'s `invite-send` scope), and a full run sends close to that as the owner, so a spec that needs an account invite shares one: the MCP sign-up invite cases create, list and revoke one invite in order, and the roles spec's emailed invite also covers that its link is never handed back.
@@ -83,6 +84,7 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
   - So every part passes on a stack no other part touched: a test never relies on what another part leaves behind.
   - The API global setup labels the first inbox page in the list's batches of 25 (`classifyFirstPage`), as the browser setup's inbox does, because recorded summary requests carry those labels; after the browser suite it finds nothing to label.
   - `E2E_WRITE_PART` (`tests/write/parts.ts`) picks a half of `write/order.list.ts`; with part `2` the `write` project depends on `setup` only, so the read project does not run twice. Unset, the list runs whole.
+  - The first browser job passes `--workers=3`: Playwright's global default is half the runner's cores, which would cap the read project at two, and four browsers beside the stack on a four-core runner starve the app and time tests out.
   - The halves and the API groups are balanced by time, with the read project counted in part 1; a group keeps its relative order within its half.
   - The `e2e` job is the required check: it needs the four and fails unless all passed.
 - **CI builds the stack's images through the GitHub Actions cache.** `.github/scripts/e2e-build-cache.sh` writes `compose.cache.yml` under `RUNNER_TEMP`, a `cache_from` per built service, added through `COMPOSE_FILE` in `GITHUB_ENV`.
