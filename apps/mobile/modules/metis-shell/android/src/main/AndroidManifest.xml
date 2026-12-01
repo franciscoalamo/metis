@@ -15,6 +15,7 @@
 		<service android:name=".InboxWidgetLive" android:exported="false" android:foregroundServiceType="specialUse">
 			<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Updates home-screen inbox widgets when the user's own Metis server reports a mailbox change" />
 		</service>
+		<receiver android:name=".UpdateCheckReceiver" android:exported="false" />
 		<receiver android:name=".InboxWidgetBootReceiver" android:exported="false">
 			<intent-filter>
 				<action android:name="android.intent.action.BOOT_COMPLETED" />
