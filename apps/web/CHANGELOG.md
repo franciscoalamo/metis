@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Changed
+
+- The mail list loads 100 messages per page again, and a cold start waits for the server's inbox instead of showing a copy kept in the browser, so message previews are no longer stored in the browser.
+
 ## Releases
 
 - [0.4.6](../../releases/app-v0.4.6.md) - 2026-11-30

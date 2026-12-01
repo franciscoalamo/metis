@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "timezone": "Europe/Madrid",
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
+  "postUpdateOptions": ["gomodTidy"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "AGENTS.md §3: ai and every @ai-sdk/* package move together, to the @ai-sdk/provider version @mastra/core pins, so a person checks the pair",
+      "matchPackageNames": ["ai", "@ai-sdk/**", "@mastra/**"],
+      "groupName": "AI SDK and Mastra",
+      "automerge": false,
+      "addLabels": ["dependencies:manual"]
+    },
+    {
+      "description": "AGENTS.md §3: a better-auth bump ports upstream's two-factor and passkey changes into src/auth/two-factor/ by hand",
+      "matchPackageNames": ["better-auth", "@better-auth/**"],
+      "groupName": "Better Auth",
+      "automerge": false,
+      "addLabels": ["dependencies:manual"]
+    },
+    {
+      "description": "Expo SDK packages, React Native and the Metro copies pinned to @expo/metro move as one SDK",
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "@expo/**",
+        "react-native",
+        "react-native-*",
+        "@react-native/**",
+        "@react-native-community/**",
+        "metro",
+        "metro-*"
+      ],
+      "groupName": "Expo SDK"
+    }
+  ]
+}

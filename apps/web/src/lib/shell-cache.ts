@@ -43,7 +43,6 @@ const CACHED_QUERIES = new Set(
 );
 
 const ROOT_FOLDER_LIST = rpc.drive.list.key()[0].join(".");
-const MAIL_LIST = rpc.mail.messages.list.key()[0].join(".");
 
 class ShellCacheDb extends Dexie {
   queries!: EntityTable<CachedQuery, "hash">;
@@ -92,15 +91,6 @@ function cachedData(query: Query): unknown {
     op.path === ROOT_FOLDER_LIST &&
     isRecord(op.input) &&
     op.input.parentId === null
-  ) {
-    return firstPage(data);
-  }
-  if (
-    op.type === "infinite" &&
-    op.path === MAIL_LIST &&
-    isRecord(op.input) &&
-    op.input.folder === "inbox" &&
-    op.input.pageToken === undefined
   ) {
     return firstPage(data);
   }

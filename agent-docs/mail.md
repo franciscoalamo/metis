@@ -255,7 +255,8 @@ See also [AGENTS.md](../AGENTS.md), [gateways.md](gateways.md), [mail-ai.md](mai
   - It keeps each message's headers and snippet, which never change, and its labels; before a list it replays the account's history since its `historyId` (deletions, labels added and removed), so read, starred and category state stay current.
   - A history read that fails or runs past a few pages drops the mailbox's entries and starts again from `getProfile`'s `historyId`; the cache holds at most 50 mailboxes and 1000 messages each, oldest first out.
   - Search lists read every message, as before. Each list logs `[gmail] listed …` with how many came from the cache.
-- **The mail list asks for 25 messages first and 50 per later page** (`FIRST_PAGE_SIZE`, `PAGE_SIZE` in `src/mail/mail-cache.ts`), because each uncached Gmail message is its own request.
+- **The mail list pages 100 messages at a time** (`PAGE_SIZE` in `src/mail/mail-cache.ts`).
+  - The page size is part of every recorded decision request in `e2e/`, so changing it needs `bun run generate:record` ([e2e.md](e2e.md)).
 - **IMAP threading is synthesized.** `threadId` is the first Message-ID in `References`, else the message's own, computed from the envelope fetch with no extra round trip.
 - **IMAP sending.** SMTP does not file sent mail, so every send APPENDs to `\Sent` itself; a failed APPEND logs and still reports success, because the send succeeded.
 
