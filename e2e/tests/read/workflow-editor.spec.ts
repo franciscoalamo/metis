@@ -28,6 +28,15 @@ function inspector(page: Page) {
   return page.getByRole("region", { name: "Inspector" });
 }
 
+async function selectStep(page: Page, name: string) {
+  await expect(async () => {
+    await step(page, name).click();
+    await expect(inspector(page).getByText("Select a step to edit it.")).toBeHidden({
+      timeout: 2_000,
+    });
+  }).toPass();
+}
+
 async function openSeeded(page: Page, name: string) {
   await workflowList(page).getByRole("link").filter({ hasText: name }).first().click();
   await expect(page.getByRole("textbox", { name: "Workflow name" })).toHaveValue(name);
@@ -125,7 +134,7 @@ test("an expression is type-checked as it is typed, and a value from an earlier 
   page,
 }) => {
   await fromTemplate(page, "Label mail from a sender");
-  await step(page, "If").click();
+  await selectStep(page, "If");
   const condition = inspector(page).getByRole("textbox", { name: "Condition" });
   await condition.fill("item.nonsense");
   await expect(inspector(page).getByRole("alert")).toBeVisible();
@@ -148,7 +157,7 @@ test("a simple condition opens as rows and switches to its expression and back",
   page,
 }) => {
   await openSeeded(page, REBRAND);
-  await step(page, "Filter").click();
+  await selectStep(page, "Filter");
   const panel = inspector(page);
   await expect(panel.getByRole("combobox", { name: "Comparison" })).toContainText("contains");
   await expect(panel.getByRole("textbox", { name: "Value" })).toHaveValue("rebrand");
@@ -163,7 +172,7 @@ test("a simple condition opens as rows and switches to its expression and back",
 
 test("a pattern condition flags an invalid pattern and writes matches()", async ({ page }) => {
   await openSeeded(page, REBRAND);
-  await step(page, "Filter").click();
+  await selectStep(page, "Filter");
   const panel = inspector(page);
   await panel.getByRole("combobox", { name: "Comparison" }).click();
   await page.getByRole("option", { name: "matches pattern", exact: true }).click();
@@ -183,7 +192,7 @@ test("Ask questions start collapsed to a summary and expand and collapse on clic
   page,
 }) => {
   await openSeeded(page, "Triage with the decision model");
-  await step(page, "Ask").click();
+  await selectStep(page, "Ask");
   const panel = inspector(page);
   const summary = panel.getByRole("button", { name: /^Q1 Yes\/No Does this email ask/ });
   await expect(summary).toHaveAttribute("aria-expanded", "false");
@@ -201,7 +210,7 @@ test("Ask questions start collapsed to a summary and expand and collapse on clic
 
 test("the revisions sheet lists saves and shows unsaved changes as a diff", async ({ page }) => {
   await openSeeded(page, REBRAND);
-  await step(page, "Filter").click();
+  await selectStep(page, "Filter");
   const name = inspector(page).getByRole("textbox", { name: "Name", exact: true });
   await name.fill("Rebrand only");
   await name.press("Tab");
@@ -239,7 +248,7 @@ test("clicking a palette step adds it to the canvas, and Delete removes it", asy
 
 test("undo and redo step back and forth over a step's new name", async ({ page }) => {
   await fromTemplate(page, "Label mail from a sender");
-  await step(page, "If").click();
+  await selectStep(page, "If");
   const name = inspector(page).getByRole("textbox", { name: "Name", exact: true });
   await name.fill("Mail from Raj");
   await name.press("Tab");
@@ -290,14 +299,14 @@ test("the schedule picker edits the schedule and lists its next runs", async ({ 
 
 test("skipping a step that changes something marks its card as skipped", async ({ page }) => {
   await fromTemplate(page, "Label mail from a sender");
-  await step(page, "Label").click();
+  await selectStep(page, "Label");
   await inspector(page).getByRole("switch", { name: "Skip this step" }).click();
   await expect(step(page, "Label")).toContainText("Skipped");
 });
 
 test("routing a step's errors adds an Error output to its card", async ({ page }) => {
   await fromTemplate(page, "Label mail from a sender");
-  await step(page, "Label").click();
+  await selectStep(page, "Label");
   await inspector(page).getByRole("combobox", { name: "When this step fails" }).click();
   await page
     .getByRole("option", { name: "Route the item to an Error output", exact: true })
@@ -318,7 +327,7 @@ test("the workflow settings show when no step is selected", async ({ page }) => 
 
 test("a webhook trigger shows its address and reveals its secret", async ({ page }) => {
   await openSeeded(page, WEBHOOK_WORKFLOW);
-  await step(page, "Webhook").click();
+  await selectStep(page, "Webhook");
   await expect(inspector(page).getByRole("textbox", { name: "Webhook address" })).toHaveValue(
     /\/api\/inbound\//,
   );
@@ -395,7 +404,7 @@ test("a test run of a seeded workflow shows each step's result and changes nothi
   await expect(result).toContainText("completed");
   await expect(page.getByText("Showing the test run on the canvas")).toBeVisible();
 
-  await step(page, "Label").click();
+  await selectStep(page, "Label");
   const ran = inspector(page).getByRole("region", { name: "In the test run" });
   await expect(ran).toContainText("Rebrand kickoff");
   await expect(ran).toContainText("would change this message");
