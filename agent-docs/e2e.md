@@ -78,7 +78,15 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
 - **The stack mails through the `console` driver into the harness** (`.env.fixture`), so a test reads an invite link or alert from `/console-mail-hits` without touching config (`e2e/lib/invites.ts` → `sentInviteLink`); a test that switches the mailer puts console back when it finishes.
   - So each step also covers the save's connection check, the rebuilt `sectionCached` driver, the change listeners and, for `bullmq`, the worker picking the change up through the config poll.
   - Each chain ends on the stack's default, so the files after it see the stack they expect.
-- **The browser suite runs before the API suite, against the same fresh stack.** `bun run test` is `down`, `up`, `test:browser`, `test:api`.
+- **Locally, the browser suite runs before the API suite, against the same fresh stack.** `bun run test` is `down`, `up`, `test:browser`, `test:api`.
+- **CI splits the run into four jobs, each on its own runner and its own fresh stack** (`.github/workflows/e2e.yml` → job `suite`): the browser suite with the first half of the write list, the second half of the write list alone, and the API projects in two groups (`mcp`, `rpc` and `gateway`; `system` and `workflows`).
+  - So every part passes on a stack no other part touched: a test never relies on what another part leaves behind.
+  - The API global setup labels the first inbox page in the list's batches of 25 (`classifyFirstPage`), as the browser setup's inbox does, because recorded summary requests carry those labels; after the browser suite it finds nothing to label.
+  - `E2E_WRITE_PART` (`tests/write/parts.ts`) picks a half of `write/order.list.ts`; with part `2` the `write` project depends on `setup` only, so the read project does not run twice. Unset, the list runs whole.
+  - The halves and the API groups are balanced by time, with the read project counted in part 1; a group keeps its relative order within its half.
+  - The `e2e` job is the required check: it needs the four and fails unless all passed.
+- **CI builds the stack's images through the GitHub Actions cache.** `.github/scripts/e2e-build-cache.sh` writes `e2e/compose.cache.yml`, a `cache_from` per built service, added through `COMPOSE_FILE`.
+  - Only the `warm` job writes the cache (`mode=max`), on every push to `main` and on a manual run, because a pull request reads the default branch's cache but its own writes reach no other branch.
 - **Maintenance is tested in the CLI suite**, on an app frozen with `metis config set METIS_MAINTENANCE` ([e2e-cli.md](e2e-cli.md), [configuration.md](configuration.md)).
   - Labels are not seeded: the browser setup's first inbox page classifies the mail, and recorded summary requests carry those labels, so a summary asked for earlier is a replay miss.
   - `mail:decision` also classifies the inbox beyond its first page, after the summaries: the Unread, Starred and label filters list that mail and the list classifies whatever it shows; recording it after the summaries keeps their requests free of those labels.

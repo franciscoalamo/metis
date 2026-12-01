@@ -8,7 +8,7 @@ How dependency updates arrive and what a pull request must pass before it merges
 | -------------------- | ----------------------------------------------------------------------------------------------- |
 | Renovate config      | `renovate.json`                                                                                 |
 | Android launch check | `.github/workflows/app-launch.yml` → job `android launch` · `.github/scripts/android-launch.sh` |
-| E2E on pull requests | `.github/workflows/e2e.yml` → job `e2e`                                                         |
+| E2E on pull requests | `.github/workflows/e2e.yml` → job `e2e`, which needs the four `suite` jobs                      |
 | Lint, types, Go      | `.github/workflows/ci.yml` → jobs `checks`, `go`                                                |
 
 ## Rules
@@ -16,7 +16,7 @@ How dependency updates arrive and what a pull request must pass before it merges
 - **Renovate merges its own pull requests only through GitHub auto-merge, so the branch protection on `main` is the gate** (`platformAutomerge`).
   - The required checks are `checks`, `go (apps/cli)`, `go (e2e/fakes)`, `e2e` and `android launch`. A required check that never reports blocks the merge, so neither workflow uses path filters on `pull_request`; a job that does not apply is skipped, which GitHub counts as passed.
   - Renovate is the hosted Mend Renovate app installed on the repository; nothing in the workflows runs it.
-- **`e2e` runs the full suite on every `renovate/*` branch and on any pull request labelled `e2e`**; other pull requests skip it, because a run takes about 45 minutes.
+- **`e2e` runs the full suite on every `renovate/*` branch and on any pull request labelled `e2e`**; other pull requests skip it, because a run takes about 15 minutes of wall time on four runners ([e2e.md](e2e.md)).
 - **`android launch` runs on every pull request**: it builds the minified release APK for `x86_64`, installs it on an API 34 emulator, and fails if the app crashes, stops running, or its JavaScript never logs `app started`.
   - It builds the release variant on purpose: R8 is where a library that loads classes by reflection breaks, as WorkManager did ([mobile.md](mobile.md)).
   - A push to `main` that touches the mobile app runs it too, so its Gradle and ccache caches stay warm for pull requests.

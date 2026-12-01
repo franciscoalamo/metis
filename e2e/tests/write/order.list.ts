@@ -11,6 +11,7 @@ import mailSpecs from "./mail.spec";
 import mcpConformanceSpecs from "./mcp-conformance.spec";
 import mcpSpecs from "./mcp.spec";
 import memberSpecs from "./members.spec";
+import { inPart } from "./parts";
 import passkeySpecs from "./passkeys.spec";
 import settingsSpecs from "./settings.spec";
 import shellCacheSpecs from "./shell-cache.spec";
@@ -19,22 +20,28 @@ import suggestionLimitSpecs from "./suggestion-limits.spec";
 import updateSpecs from "./updates.spec";
 import workflowSpecs from "./workflows.spec";
 
-test.describe("workflows", workflowSpecs);
-test.describe("decision", decisionSpecs);
-test.describe("mcp-conformance", mcpConformanceSpecs);
-test.describe("mcp", mcpSpecs);
-test.describe("drives", driveSpecs);
-test.describe("calendar", calendarSpecs);
-test.describe("contacts", contactSpecs);
-test.describe("mail", mailSpecs);
-test.describe("accounts", accountSpecs);
-test.describe("assistant", assistantSpecs);
-test.describe("members", memberSpecs);
-test.describe("settings", settingsSpecs);
-test.describe("passkeys", passkeySpecs);
-test.describe("signatures", signatureSpecs);
-test.describe("dashboard", dashboardSpecs);
-test.describe("updates", updateSpecs);
-test.describe("mail filters", mailFilterSpecs);
-test.describe("shell cache", shellCacheSpecs);
-test.describe("suggestion limits", suggestionLimitSpecs);
+const GROUPS = [
+  ["workflows", workflowSpecs, "1"],
+  ["decision", decisionSpecs, "1"],
+  ["mcp-conformance", mcpConformanceSpecs, "1"],
+  ["mcp", mcpSpecs, "1"],
+  ["drives", driveSpecs, "1"],
+  ["calendar", calendarSpecs, "1"],
+  ["contacts", contactSpecs, "1"],
+  ["mail", mailSpecs, "2"],
+  ["accounts", accountSpecs, "1"],
+  ["assistant", assistantSpecs, "1"],
+  ["members", memberSpecs, "1"],
+  ["settings", settingsSpecs, "2"],
+  ["passkeys", passkeySpecs, "1"],
+  ["signatures", signatureSpecs, "1"],
+  ["dashboard", dashboardSpecs, "2"],
+  ["updates", updateSpecs, "2"],
+  ["mail filters", mailFilterSpecs, "1"],
+  ["shell cache", shellCacheSpecs, "1"],
+  ["suggestion limits", suggestionLimitSpecs, "2"],
+] as const;
+
+for (const [name, specs, part] of GROUPS) {
+  if (inPart(part)) test.describe(name, specs);
+}
