@@ -111,7 +111,9 @@ So the Apple silicon build is `https://downloads.trymetis.email/desktop/latest/m
 - **macOS signing overrides `mac.identity: "-"` with the team ID** (`-c.mac.identity`).
   - electron-builder matches it against the Developer ID certificate imported from `CSC_LINK`.
   - Notarization follows from `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`.
-- **The APK is re-signed after Gradle.** `expo prebuild` generates a release build type signed with the debug key; `apksigner` replaces that signature with the release key. Gradle builds only the three ABIs in the table (`reactNativeArchitectures`).
+- **The APK is re-signed after Gradle.** `expo prebuild` generates a release build type signed with the debug key; `apksigner` replaces that signature with the release key. Gradle builds the ABIs in the repository variable `MOBILE_ABIS`, by default the three in the table (`reactNativeArchitectures`); a fork that only needs current phones sets it to `arm64-v8a`, which also halves the APK.
+- **APK builds reuse work through two caches** (`actions/cache`): `~/.gradle` with Gradle's build cache (`--build-cache`), and ccache for the native libraries, which CMake picks up from `CMAKE_C_COMPILER_LAUNCHER` / `CMAKE_CXX_COMPILER_LAUNCHER`.
+  - A release build can only restore caches saved on the default branch, so `mobile.yml` also builds on every push to `main` that touches the mobile app, `packages/shell-core`, `bun.lock` or the workflow; that run only builds, which keeps the caches warm.
 
 - **A fork can publish its APK on its own GitHub releases.** With the repository variable `MOBILE_UPDATE_REPO` equal to the repository, `mobile.yml` builds the app with `METIS_UPDATE_REPO` set ([mobile.md](mobile.md)) and `publish` attaches the signed APK to the release; `play` runs only with `PLAY_SERVICE_ACCOUNT` set. `mobile.yml` uploads nothing to R2: the GitHub release is where its APK is published.
 
