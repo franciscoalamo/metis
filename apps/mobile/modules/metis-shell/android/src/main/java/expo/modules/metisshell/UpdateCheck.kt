@@ -1,59 +1,63 @@
 package expo.modules.metisshell
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequest
-import androidx.work.WorkManager
-import androidx.work.Worker
-import androidx.work.WorkerParameters
+import android.os.SystemClock
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.concurrent.TimeUnit
 
-class UpdateCheckWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
-  override fun doWork(): Result = try {
-    UpdateCheck.run(applicationContext)
-    Result.success()
-  } catch (error: Exception) {
-    android.util.Log.w("MetisShell", "[update] background check failed: ${error.javaClass.simpleName}")
-    Result.success()
+class UpdateCheckReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val pending = goAsync()
+    val app = context.applicationContext
+    Thread {
+      try {
+        UpdateCheck.run(app)
+      } catch (error: Exception) {
+        android.util.Log.w("MetisShell", "[update] background check failed: ${error.javaClass.simpleName}")
+      } finally {
+        pending.finish()
+      }
+    }.start()
   }
 }
 
 internal object UpdateCheck {
-  private const val WORK = "metis.update-check"
   private const val CHANNEL = "metis.app-update-available"
   private const val NOTIFICATION = 7304
   private const val APK = "metis-suite-universal-linux-android.apk"
-  private const val INTERVAL_MINUTES = 60L
   private val repoPattern = Regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
   private val tagPattern = Regex("^mobile-v(\\d+)\\.(\\d+)\\.(\\d+)$")
 
   private fun prefs(context: Context) = context.getSharedPreferences("metis.update-check", Context.MODE_PRIVATE)
 
   fun schedule(context: Context, repo: String?, enabled: Boolean) {
-    val manager = WorkManager.getInstance(context)
     if (!enabled || repo == null || !repoPattern.matches(repo)) {
       prefs(context).edit().remove("repo").apply()
-      manager.cancelUniqueWork(WORK)
+      context.getSystemService(AlarmManager::class.java).cancel(alarm(context))
       return
     }
     prefs(context).edit().putString("repo", repo).apply()
-    val request = PeriodicWorkRequest.Builder(UpdateCheckWorker::class.java, INTERVAL_MINUTES, TimeUnit.MINUTES)
-      .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-      .build()
-    manager.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+    reschedule(context)
   }
+
+  fun reschedule(context: Context) {
+    if (prefs(context).getString("repo", null) == null) return
+    context.getSystemService(AlarmManager::class.java).setInexactRepeating(AlarmManager.ELAPSED_REALTIME,
+      SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_HOUR, AlarmManager.INTERVAL_HOUR, alarm(context))
+  }
+
+  private fun alarm(context: Context): PendingIntent = PendingIntent.getBroadcast(context, NOTIFICATION,
+    Intent(context, UpdateCheckReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
   fun markAnnounced(context: Context, version: String) {
     prefs(context).edit().putString("notified", version).apply()

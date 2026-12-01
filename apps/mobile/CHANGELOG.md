@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Fixed
+
+- The app opens again after updating to 0.1.7, which crashed on start.
+
 ## Releases
 
 - [0.1.7](../../releases/mobile-v0.1.7.md) - 2026-12-01
