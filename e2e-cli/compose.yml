@@ -372,7 +372,7 @@ services:
         condition: service_healthy
 
   proxy:
-    image: haproxy:3.2.25@sha256:e2b397cdbd612221cf79dec325690139d00a78b4ce4eae065530fbc81e1f6192
+    image: haproxy:3.2.25@sha256:89c31eabc1ce443a13a42725a04df034b992c9d60580f4e6ef8b7bf5b15deddf
     volumes:
       - ./proxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - ../e2e/tls/resend-gateway:/usr/local/etc/haproxy/tls/resend-gateway:ro
