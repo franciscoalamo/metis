@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { calendars } from "../calendar";
 import { driveSidebar, entry } from "../drive";
 import { expect, test } from "../fixtures";
@@ -14,17 +16,24 @@ import {
   writeShellCache,
 } from "../shell-cache";
 
-const SEEN_ON_MAIL_CALENDAR_DRIVE = [
+const SEEN_ON_MAIL = [
   "workspaces.list (query)",
   "workspaceMailboxes.list (query)",
   "mail.customLabels.list (query)",
-  "workspaceCalendars.list (query)",
-  "calendarEvents.calendars (query)",
+];
+const SEEN_ON_CALENDAR = ["workspaceCalendars.list (query)", "calendarEvents.calendars (query)"];
+const SEEN_ON_DRIVE = [
   "workspaceDrives.list (query)",
   "drive.pins (query)",
   "drive.quotas (query)",
   "drive.list (top folder, first page)",
 ];
+
+async function expectCached(page: Page, keys: string[]) {
+  await expect
+    .poll(async () => shellKeys(await readShellCache(page)))
+    .toEqual(expect.arrayContaining(keys));
+}
 
 test("the browser keeps only the shell's lists, owned by the signed-in user", async ({
   page,
@@ -32,14 +41,14 @@ test("the browser keeps only the shell's lists, owned by the signed-in user", as
 }) => {
   await page.goto(mailPath(account));
   await expect(folders(page).getByRole("link", { name: "Clients", exact: true })).toBeVisible();
+  await expectCached(page, SEEN_ON_MAIL);
   await page.goto(calendarPath(account));
   await expect(calendars(page).getByRole("checkbox", { name: "Show Work" })).toBeVisible();
+  await expectCached(page, SEEN_ON_CALENDAR);
   await page.goto(drivePath(account, "s3"));
   await expect(entry(page, "welcome.txt")).toBeVisible();
 
-  await expect
-    .poll(async () => shellKeys(await readShellCache(page)))
-    .toEqual(expect.arrayContaining(SEEN_ON_MAIL_CALENDAR_DRIVE));
+  await expectCached(page, [...SEEN_ON_MAIL, ...SEEN_ON_CALENDAR, ...SEEN_ON_DRIVE]);
   const cache = await readShellCache(page);
   expect(shellKeys(cache).filter((key) => !SHELL_KEYS.includes(key))).toEqual([]);
   expect(cache?.owner?.userId).toBe(await sessionUserId(page));

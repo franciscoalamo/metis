@@ -84,7 +84,7 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
   - So every part passes on a stack no other part touched: a test never relies on what another part leaves behind.
   - The API global setup labels the first inbox page in the list's batches of 25 (`classifyFirstPage`), as the browser setup's inbox does, because recorded summary requests carry those labels; after the browser suite it finds nothing to label.
   - `E2E_WRITE_PART` (`tests/write/parts.ts`) picks a half of `write/order.list.ts`; with part `2` the `write` project depends on `setup` only, so the read project does not run twice. Unset, the list runs whole.
-  - The first browser job passes `--workers=4`: Playwright's global default is half the runner's cores, which would cap the read project's four workers at two.
+  - The first browser job passes `--workers=3`: Playwright's global default is half the runner's cores, which would cap the read project at two, and four browsers beside the stack on a four-core runner starve the app and time tests out.
   - The halves and the API groups are balanced by time, with the read project counted in part 1; a group keeps its relative order within its half.
   - The `e2e` job is the required check: it needs the four and fails unless all passed.
 - **CI builds the stack's images through the GitHub Actions cache.** `.github/scripts/e2e-build-cache.sh` writes `compose.cache.yml` under `RUNNER_TEMP`, a `cache_from` per built service, added through `COMPOSE_FILE` in `GITHUB_ENV`.
