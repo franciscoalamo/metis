@@ -16,12 +16,7 @@ import type { SummaryCard } from "@/mail/summary-catalog";
 import type { MailboxScope, MailListState, SummaryPreviewThread } from "@/server/schema";
 import type { Email, MailFolder } from "@/types/mail";
 
-const FIRST_PAGE_SIZE = 25;
-const PAGE_SIZE = 50;
-
-function pageSize(pageToken: string | undefined): number {
-  return pageToken ? PAGE_SIZE : FIRST_PAGE_SIZE;
-}
+const PAGE_SIZE = 100;
 
 type ListPage = Awaited<ReturnType<typeof orpc.mail.messages.list>>;
 type SearchResult = Awaited<ReturnType<typeof orpc.mail.messages.search>>;
@@ -62,12 +57,7 @@ function withoutRemoved(emails: Email[], startedAt: number): Email[] {
 export function mailListOptions(scope: MailboxScope, folder: MailFolder) {
   return {
     ...rpc.mail.messages.list.infiniteOptions({
-      input: (pageToken: string | undefined) => ({
-        ...scope,
-        folder,
-        pageToken,
-        limit: pageSize(pageToken),
-      }),
+      input: (pageToken: string | undefined) => ({ ...scope, folder, pageToken, limit: PAGE_SIZE }),
       initialPageParam: undefined,
       getNextPageParam: (last) => last.nextPageToken ?? undefined,
       staleTime: Infinity,
@@ -81,7 +71,7 @@ export function mailListOptions(scope: MailboxScope, folder: MailFolder) {
     }): Promise<ListPage> => {
       const startedAt = Date.now();
       const page = await orpc.mail.messages.list(
-        { ...scope, folder, pageToken: pageParam, limit: pageSize(pageParam) },
+        { ...scope, folder, pageToken: pageParam, limit: PAGE_SIZE },
         { signal },
       );
       return { ...page, emails: withoutRemoved(page.emails ?? [], startedAt) };
@@ -282,7 +272,7 @@ export async function refreshMailListHead(scope: MailboxScope, folder: MailFolde
   const { queryKey } = mailListOptions(scope, folder);
   if (!client.getQueryData(queryKey) || client.isFetching({ queryKey }) > 0) return;
   const startedAt = Date.now();
-  const page = await orpc.mail.messages.list({ ...scope, folder, limit: FIRST_PAGE_SIZE });
+  const page = await orpc.mail.messages.list({ ...scope, folder, limit: PAGE_SIZE });
   const incoming = withoutRemoved(page.emails ?? [], startedAt);
   if (incoming.length === 0) return;
   client.setQueryData(queryKey, (old) => {

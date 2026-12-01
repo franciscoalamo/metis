@@ -119,6 +119,7 @@
 | [self-host.md](agent-docs/self-host.md)               | where the `metis` CLI, its `bootstrap` shim, each server release's `metis.json` and the gateway zips are published (`sh.trymetis.email`)                     |
 | [updater.md](agent-docs/updater.md)                   | the updater protocol, the Go updater, dashboard updates                                                                                                      |
 | [export.md](agent-docs/export.md)                     | export archives: keys, the `metis-export/v1` format, copying databases over Hrana, `db export`, `db load`, `export decrypt` and `inspect`                    |
+| [renovate.md](agent-docs/renovate.md)                 | Renovate, the required checks on `main`, the Android launch check, which updates merge themselves                                                            |
 | [lint.md](agent-docs/lint.md)                         | the oxlint rule set, rules turned off or tuned and why, workspace settings, suppression format                                                               |
 | [e2e.md](agent-docs/e2e.md)                           | the e2e black-box rule, the web stack and its suites, the fakes, the harness and the model-call recorder                                                     |
 | [e2e-cli.md](agent-docs/e2e-cli.md)                   | the `metis` CLI suite: the Docker-in-Docker install host, the releases and stand-ins it publishes, its run order                                             |

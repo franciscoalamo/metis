@@ -87,9 +87,8 @@ See also [AGENTS.md](../AGENTS.md) (scope as explicit input), [auth.md](auth.md)
 
 ### Shell cache
 
-- **The shell cache keeps only the lists the shell shows on nearly every page, in `CACHED_QUERIES`, plus the first page of a drive's root folder and the first page of a mailbox's inbox (`mail.messages.list`).**
-  - The inbox page is there so a cold start shows the last inbox at once instead of waiting on the provider; its rows carry senders, subjects and snippets.
-  - Other mail, events, contacts, file contents, chat messages, AI results, sessions, grants and dashboard data are never added.
+- **The shell cache keeps only the lists the shell shows on nearly every page, in `CACHED_QUERIES`, plus the first page of a drive's root folder.**
+  - Mail, events, contacts, file contents, chat messages, AI results, sessions, grants and dashboard data are never added.
   - It covers all four resource kinds: their workspace link lists, mail custom labels, sub-calendars, drive pins, quotas and root folder, and address books.
   - Anything the server layouts render (user, roles, workspace policy, AI switch, theme) stays out, because those decide access and arrive with the page.
 - **The query cache stays the source of truth; IndexedDB only mirrors it.** Nothing reads the shell cache except `startShellCache`, which copies rows into the query cache.
@@ -125,4 +124,4 @@ See also [AGENTS.md](../AGENTS.md) (scope as explicit input), [auth.md](auth.md)
 ## Deliberate limits
 
 - **The shell cache only speeds up a cold start** (a new tab, a reload, launching the desktop or mobile app); navigation within a session is already served from memory. It adds no offline mode: there is no service worker, and the page still comes from the server.
-- **The shell cache is not encrypted.** Its rows are names, addresses and the first inbox page's message previews, never tokens or credentials, and a key kept beside them in IndexedDB would add nothing against someone with the profile; OS disk encryption and the wipes above cover it, as for the drive preview cache.
+- **The shell cache is not encrypted.** Its rows are names and addresses, never tokens or credentials, and a key kept beside them in IndexedDB would add nothing against someone with the profile; OS disk encryption and the wipes above cover it, as for the drive preview cache.
