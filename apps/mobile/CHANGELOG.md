@@ -6,16 +6,9 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
-### Added
-
-- The app checks for updates every hour, also while it is closed, and posts a notification when a new version is out; tapping it downloads and installs the update.
-
-### Changed
-
-- Adding an inbox widget opens a redesigned picker that lists every workspace and mailbox on your server, grouped by workspace, including mailboxes you have not opened in the app yet.
-
 ## Releases
 
+- [0.1.7](../../releases/mobile-v0.1.7.md) - 2026-12-01
 - [0.1.6](../../releases/mobile-v0.1.6.md) - 2026-12-01
 - [0.1.5](../../releases/mobile-v0.1.5.md) - 2026-12-01
 - [0.1.4](../../releases/mobile-v0.1.4.md) - 2026-11-30
