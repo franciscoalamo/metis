@@ -153,6 +153,7 @@ export function EmailList({ folder, view }: EmailListProps) {
   const {
     emails,
     loading: isLoading,
+    refreshing: listRefreshing,
     hasMore,
     loadMore,
     mailboxErrors,
@@ -427,7 +428,7 @@ export function EmailList({ folder, view }: EmailListProps) {
             className="text-faint"
             onClick={() => void refreshNow()}
           >
-            <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
+            <RefreshCw className={cn("size-4", (refreshing || listRefreshing) && "animate-spin")} />
           </IconButton>
           {platformAi && aiEnabled && (
             <AgentToggle
@@ -580,6 +581,15 @@ export function EmailList({ folder, view }: EmailListProps) {
         </div>
       )}
 
+      <div className="relative h-0.5 shrink-0 overflow-hidden">
+        {listRefreshing && emails.length > 0 && (
+          <div
+            role="progressbar"
+            aria-label="Checking for new mail"
+            className="metis-loading-bar absolute inset-y-0 w-1/3 bg-primary"
+          />
+        )}
+      </div>
       <ScrollArea ref={scrollRootRef} className="flex-1 min-h-0">
         {isLoading && emails.length === 0 ? (
           <div className="flex flex-col gap-2 p-3">
