@@ -51,9 +51,9 @@ jobs:
         run: bun run down && bun run up
 
       - name: Write the upstream settings
-        if: ${{ !inputs.plan }}
         working-directory: e2e
         env:
+          PLAN: ${{ inputs.plan }}
           LLM_UPSTREAM_URL: ${{ secrets.LLM_UPSTREAM_URL }}
           LLM_UPSTREAM_KEY: ${{ secrets.LLM_UPSTREAM_KEY }}
           LLM_UPSTREAM_MODEL: ${{ secrets.LLM_UPSTREAM_MODEL }}
@@ -61,6 +61,10 @@ jobs:
           TYPESAFE_UPSTREAM_KEY: ${{ secrets.TYPESAFE_UPSTREAM_KEY }}
         run: |
           umask 077
+          if [ "$PLAN" = true ]; then
+            : > .env
+            exit 0
+          fi
           {
             for name in LLM_UPSTREAM_URL LLM_UPSTREAM_KEY LLM_UPSTREAM_MODEL TYPESAFE_UPSTREAM_KEY; do
               if [ -n "${!name}" ]; then echo "$name=${!name}"; fi
