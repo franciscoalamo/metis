@@ -2,6 +2,7 @@
 set -euo pipefail
 
 mode="$1"
+out="$RUNNER_TEMP/compose.cache.yml"
 cd e2e
 docker compose --env-file .env.fixture config --format json \
   | jq --arg mode "$mode" '{
@@ -13,5 +14,6 @@ docker compose --env-file .env.fixture config --format json \
                  then {cache_to: ["type=gha,scope=e2e-\(.key),mode=max,ignore-error=true"]}
                  else {} end))
           }))
-    }' > compose.cache.yml
-echo "[e2e-build-cache] $mode cache for $(jq -r '.services | keys | join(", ")' compose.cache.yml)"
+    }' > "$out"
+echo "[e2e-build-cache] $mode cache for $(jq -r '.services | keys | join(", ")' "$out")"
+echo "COMPOSE_FILE=compose.yml:$out" >> "$GITHUB_ENV"

@@ -6,4 +6,3 @@ blob-report
 tests/.auth
 api/.state
 .record
-compose.cache.yml

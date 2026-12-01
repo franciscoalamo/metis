@@ -85,7 +85,8 @@ The `metis` CLI's own suite, which reuses this stack's fakes, certificates, test
   - `E2E_WRITE_PART` (`tests/write/parts.ts`) picks a half of `write/order.list.ts`; with part `2` the `write` project depends on `setup` only, so the read project does not run twice. Unset, the list runs whole.
   - The halves and the API groups are balanced by time, with the read project counted in part 1; a group keeps its relative order within its half.
   - The `e2e` job is the required check: it needs the four and fails unless all passed.
-- **CI builds the stack's images through the GitHub Actions cache.** `.github/scripts/e2e-build-cache.sh` writes `e2e/compose.cache.yml`, a `cache_from` per built service, added through `COMPOSE_FILE`.
+- **CI builds the stack's images through the GitHub Actions cache.** `.github/scripts/e2e-build-cache.sh` writes `compose.cache.yml` under `RUNNER_TEMP`, a `cache_from` per built service, added through `COMPOSE_FILE` in `GITHUB_ENV`.
+  - It stays outside the repository because the app image's build context is the whole repository, and `@metis/web` depends on `@metis/e2e`: a generated file in `e2e/` changes the app's build input, so `next build` never comes from the cache.
   - Only the `warm` job writes the cache (`mode=max`), on every push to `main` and on a manual run, because a pull request reads the default branch's cache but its own writes reach no other branch.
 - **Maintenance is tested in the CLI suite**, on an app frozen with `metis config set METIS_MAINTENANCE` ([e2e-cli.md](e2e-cli.md), [configuration.md](configuration.md)).
   - Labels are not seeded: the browser setup's first inbox page classifies the mail, and recorded summary requests carry those labels, so a summary asked for earlier is a replay miss.
