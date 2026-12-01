@@ -48,7 +48,7 @@ jobs:
       matrix:
         include:
           - suite: browser 1
-            run: E2E_WRITE_PART=1 bun run test:browser --workers=4
+            run: E2E_WRITE_PART=1 bun run test:browser --workers=3
           - suite: browser 2
             run: E2E_WRITE_PART=2 bun run test:browser --project write
           - suite: api 1
