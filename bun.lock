@@ -194,7 +194,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@googleapis/calendar": "^20.1.0",
         "@googleapis/drive": "^27.0.0",
-        "@googleapis/gmail": "22.0.2",
+        "@googleapis/gmail": "22.1.0",
         "@googleapis/people": "12.0.1",
         "@json-render/core": "^0.21.3",
         "@json-render/react": "^0.21.3",
@@ -1152,7 +1152,7 @@
 
     "@googleapis/drive": ["@googleapis/drive@27.0.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-q+K1+T4Kbz3VUOww15lhV+jq+/IzuxzkfiASIXzxVG6X894QUPdhBgU9hKFNSKh+e58o0g6mX/06XoLsS1JE6Q=="],
 
-    "@googleapis/gmail": ["@googleapis/gmail@22.0.2", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-/Yg6UwLZaI74jY4Q8RhAFlEw4q+71c47oKlqr3ArGTG4HERa0S5NgzmTjECcV720tATnz9bpIvAnJ91VVnNHVA=="],
+    "@googleapis/gmail": ["@googleapis/gmail@22.1.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-UAvJaEFxWTHaGPZCAnsObwJ717ZgjJRKUpzqQPtxkL1gPV4SyoWgXJp3EjD0oyEYaAJDS+KdvHt/rRiFYHz4bw=="],
 
     "@googleapis/people": ["@googleapis/people@12.0.1", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-8I5c9wfiPUxxbaPIyOQUG3MkTviyKWsnj4uYBgCcS5y0PY3q2xjjQlnCem72m6DMn3EVjUoD+MxdHE8cEmmA/g=="],
 
