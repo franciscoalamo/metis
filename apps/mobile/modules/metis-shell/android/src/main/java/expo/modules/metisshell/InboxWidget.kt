@@ -48,7 +48,7 @@ object InboxWidgetStore {
   @Synchronized fun configure(context: Context, id: Int, scope: InboxScope) {
     prefs(context).edit().putString("widget.$id", scope.json().put("revision", UUID.randomUUID().toString()).toString())
       .remove("updated.$id").apply()
-    InboxWidgetData.forget(id)
+    InboxWidgetData.forget(context, id)
     InboxMailNotifier.prune(scopes(context))
     InboxWidgetLive.sync(context)
   }
@@ -75,14 +75,14 @@ object InboxWidgetStore {
 
   @Synchronized fun remove(context: Context, id: Int) {
     prefs(context).edit().remove("widget.$id").remove("updated.$id").apply()
-    InboxWidgetData.forget(id)
+    InboxWidgetData.forget(context, id)
     InboxMailNotifier.prune(scopes(context))
     InboxWidgetLive.sync(context)
   }
 
   @Synchronized fun clear(context: Context) {
     prefs(context).edit().clear().commit()
-    InboxWidgetData.clear()
+    InboxWidgetData.clear(context)
     InboxMailNotifier.clear(context)
     InboxWidget.refreshAll(context)
     InboxWidgetLive.sync(context)
@@ -134,6 +134,11 @@ class InboxWidget : AppWidgetProvider() {
       views.setOnClickPendingIntent(R.id.metis_widget_empty, configurePending)
       views.setOnClickPendingIntent(R.id.metis_widget_title, PendingIntent.getActivity(context, id,
         openIntent(context, scope?.path() ?: "/w"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+      views.setViewVisibility(R.id.metis_widget_compose, if (scope == null) View.GONE else View.VISIBLE)
+      if (scope != null) {
+        views.setOnClickPendingIntent(R.id.metis_widget_compose, PendingIntent.getActivity(context, id,
+          openIntent(context, "${scope.path()}?compose=new"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+      }
       if (Build.VERSION.SDK_INT >= 31) {
         val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(false).setViewTypeCount(1)
         snapshot?.rows?.indices?.forEach { items.addItem(it.toLong(), InboxWidgetData.row(context, snapshot, it)) }
@@ -200,7 +205,7 @@ class InboxWidget : AppWidgetProvider() {
       loader.execute {
         synchronized(queued) { queued.remove(id) }
         try {
-          InboxWidgetData.load(app, id)
+          InboxWidgetData.load(app, id) { main.post { render(app, id) } }
         } catch (_: Exception) {}
         main.post {
           render(app, id)
