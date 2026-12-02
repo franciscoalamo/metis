@@ -23,7 +23,7 @@ require (
 	github.com/containerd/errdefs v1.0.0
 	github.com/coreos/go-systemd/v22 v22.7.0
 	github.com/google/go-containerregistry v0.22.1
-	github.com/moby/moby/api v1.55.0
+	github.com/moby/moby/api v1.57.0
 	github.com/moby/moby/client v0.5.1
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/crypto v0.58.0
