@@ -6,6 +6,15 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Added
+
+- The inbox widget has a button that starts a new email.
+- An All mailboxes widget shows each mailbox as soon as it loads and names the ones still loading.
+
+### Changed
+
+- The inbox widget keeps its last list on the phone, so it shows mail right away after a restart and updates it in the background; a failed update keeps the list instead of clearing it.
+
 ## Releases
 
 - [0.1.8](../../releases/mobile-v0.1.8.md) - 2026-12-01

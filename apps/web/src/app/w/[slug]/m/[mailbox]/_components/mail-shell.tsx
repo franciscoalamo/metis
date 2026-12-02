@@ -14,7 +14,7 @@ import {
   ResizablePanelGroup,
 } from "@metis/ui/components/resizable";
 import { Mail } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { useAgentAvailable } from "@/components/agent/use-agent-available";
 import { ChordHint } from "@/components/chord-hint";
@@ -32,6 +32,7 @@ import { useMailStore } from "@/store/mail-store";
 import type { Email } from "@/types/mail";
 
 import { ComposeDialog } from "./compose-dialog";
+import { ComposeLink } from "./compose-link";
 import { MailAgentPanel } from "./mail-agent-panel";
 import { Sidebar } from "./sidebar";
 
@@ -114,6 +115,9 @@ export function MailShell({ children }: MailShellProps) {
           </ResizablePanelGroup>
         )}
         <ComposeDialog />
+        <Suspense fallback={null}>
+          <ComposeLink />
+        </Suspense>
         <ShortcutsHelp
           open={helpOpen}
           onOpenChange={setHelpOpen}

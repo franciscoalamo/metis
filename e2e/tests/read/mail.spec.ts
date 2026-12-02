@@ -8,6 +8,7 @@ import { expect, test } from "../fixtures";
 import { mailPath, workspacePath } from "../harness";
 import {
   anyRowLabel,
+  composer,
   expandSummary,
   folders,
   mailList,
@@ -319,4 +320,13 @@ test("j and k move between messages", async ({ page, account }) => {
   await expect(detail).not.toHaveText(first);
   await page.keyboard.press("k");
   await expect(detail).toHaveText(first);
+});
+
+test("a compose link opens a new message and clears itself from the address", async ({
+  page,
+  account,
+}) => {
+  await page.goto(`${mailPath(account)}?compose=new`);
+  await expect(composer(page)).toBeVisible();
+  await expect(page).not.toHaveURL(/compose=/);
 });

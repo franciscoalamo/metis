@@ -5,6 +5,9 @@
     <TextView android:id="@+id/metis_widget_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
       android:gravity="center_vertical" android:text="@string/metis_widget_title" android:textSize="18sp" android:textStyle="bold"
       android:textColor="@color/metis_widget_foreground" android:maxLines="1" android:ellipsize="end" />
+    <ImageView android:id="@+id/metis_widget_compose" android:layout_width="40dp" android:layout_height="40dp"
+      android:padding="9dp" android:src="@drawable/metis_widget_compose" android:background="@drawable/metis_widget_compose_background"
+      android:contentDescription="@string/metis_widget_compose" android:visibility="gone" />
   </LinearLayout>
   <TextView android:id="@+id/metis_widget_account" android:layout_width="match_parent" android:layout_height="40dp"
     android:gravity="center_vertical" android:text="@string/metis_widget_choose" android:textColor="@color/metis_widget_accent"

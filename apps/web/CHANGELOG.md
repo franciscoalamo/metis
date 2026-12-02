@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Added
+
+- A mailbox link ending in `?compose=new` opens a new message, which the mobile inbox widget's compose button uses.
+
 ## Releases
 
 - [0.4.8](../../releases/app-v0.4.8.md) - 2026-12-01
