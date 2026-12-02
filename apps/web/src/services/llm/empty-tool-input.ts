@@ -1,9 +1,4 @@
-import type {
-  LanguageModelV4,
-  LanguageModelV4Middleware,
-  LanguageModelV4StreamPart,
-} from "@ai-sdk/provider";
-import { wrapLanguageModel } from "ai";
+import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 
 function hasEmptyInput(part: { type: string }): part is { type: "tool-call"; input: string } {
   return (
@@ -18,14 +13,13 @@ function withObjectInput<P extends { type: string }>(part: P): P {
   return hasEmptyInput(part) ? { ...part, input: "{}" } : part;
 }
 
-const emptyToolInput: LanguageModelV4Middleware = {
-  specificationVersion: "v4",
-  wrapGenerate: async ({ doGenerate }) => {
-    const result = await doGenerate();
+export function withEmptyToolInput(model: LanguageModelV4): LanguageModelV4 {
+  const doGenerate: LanguageModelV4["doGenerate"] = async (options) => {
+    const result = await model.doGenerate(options);
     return { ...result, content: result.content.map(withObjectInput) };
-  },
-  wrapStream: async ({ doStream }) => {
-    const result = await doStream();
+  };
+  const doStream: LanguageModelV4["doStream"] = async (options) => {
+    const result = await model.doStream(options);
     return {
       ...result,
       stream: result.stream.pipeThrough(
@@ -36,9 +30,12 @@ const emptyToolInput: LanguageModelV4Middleware = {
         }),
       ),
     };
-  },
-};
-
-export function withEmptyToolInput(model: LanguageModelV4): LanguageModelV4 {
-  return wrapLanguageModel({ model, middleware: emptyToolInput });
+  };
+  return new Proxy(model, {
+    get(target, property) {
+      if (property === "doGenerate") return doGenerate;
+      if (property === "doStream") return doStream;
+      return Reflect.get(target, property);
+    },
+  });
 }
