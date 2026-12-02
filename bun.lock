@@ -169,7 +169,7 @@
     },
     "apps/web": {
       "name": "@metis/web",
-      "version": "0.4.8",
+      "version": "0.4.9",
       "dependencies": {
         "@ai-sdk/anthropic": "4.0.105",
         "@ai-sdk/openai": "4.0.118",
