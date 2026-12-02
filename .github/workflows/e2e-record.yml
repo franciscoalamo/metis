@@ -11,6 +11,10 @@ on:
         description: Scenario ids or patterns to record (comma-separated, empty for all)
         type: string
         default: ""
+      force:
+        description: Scenario ids or patterns to re-record even where a recording exists (comma-separated)
+        type: string
+        default: ""
       max_new:
         description: Stop before sending more than this many new requests upstream
         type: string
@@ -77,11 +81,13 @@ jobs:
         env:
           PLAN: ${{ inputs.plan }}
           ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force }}
           MAX_NEW: ${{ inputs.max_new }}
         run: |
           args=()
           if [ "$PLAN" = true ]; then args+=(--plan); fi
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ -n "$FORCE" ]; then args+=(--force "$FORCE"); fi
           if [ -n "$MAX_NEW" ]; then args+=(--max-new "$MAX_NEW"); fi
           bun run generate:record "${args[@]}"
 
