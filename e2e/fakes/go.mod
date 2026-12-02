@@ -8,13 +8,13 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.5
 	github.com/aws/aws-sdk-go-v2/service/iam v1.68.2
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.118.2
-	github.com/aws/aws-sdk-go-v2/service/s3 v1.116.2
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.117.0
 	github.com/aws/aws-sdk-go-v2/service/ses v1.43.2
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.2
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.53.2
 	github.com/aws/aws-sdk-go-v2/service/sts v1.53.2
 	github.com/aws/smithy-go v1.28.11
-	github.com/cloudflare/cloudflare-go/v7 v7.14.0
+	github.com/cloudflare/cloudflare-go/v7 v7.15.0
 	github.com/google/go-containerregistry v0.22.1
 	github.com/trymetis/metis/apps/cli v0.0.0
 	google.golang.org/protobuf v1.36.12

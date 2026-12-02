@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Added
+
+- A mailbox link ending in `?compose=new` opens a new message, which the mobile inbox widget's compose button uses.
+
 ### Fixed
 
 - With an OpenAI-compatible model endpoint that sends empty arguments for tools that take none, the AI assistant can call those tools (such as listing drives) instead of failing.

@@ -1,4 +1,4 @@
-FROM docker:29.0.0-dind@sha256:96789d56621ae702a2f8aa316c87a1a1875dd3f02bf67cdcb56a524a09fa3af9
+FROM docker:29.10.1-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
 
 ARG TARGETARCH
 RUN apk add --no-cache bash curl socat sqlite \
