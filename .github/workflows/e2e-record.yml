@@ -15,6 +15,10 @@ on:
         description: Scenario ids or patterns to re-record even where a recording exists (comma-separated)
         type: string
         default: ""
+      jobs:
+        description: Scenarios recorded at the same time (lower it when the upstream rate-limits)
+        type: string
+        default: "5"
       max_new:
         description: Stop before sending more than this many new requests upstream
         type: string
@@ -83,11 +87,13 @@ jobs:
           ONLY: ${{ inputs.only }}
           FORCE: ${{ inputs.force }}
           MAX_NEW: ${{ inputs.max_new }}
+          JOBS: ${{ inputs.jobs }}
         run: |
           args=()
           if [ "$PLAN" = true ]; then args+=(--plan); fi
           if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
           if [ -n "$FORCE" ]; then args+=(--force "$FORCE"); fi
+          if [ -n "$JOBS" ]; then args+=(--jobs "$JOBS"); fi
           if [ -n "$MAX_NEW" ]; then args+=(--max-new "$MAX_NEW"); fi
           bun run generate:record "${args[@]}"
 
