@@ -6,6 +6,10 @@ Each release's notes are in [`releases/`](../../releases/), listed under Release
 
 ## Unreleased
 
+### Fixed
+
+- With an OpenAI-compatible model endpoint that sends empty arguments for tools that take none, the AI assistant can call those tools (such as listing drives) instead of failing.
+
 ## Releases
 
 - [0.4.8](../../releases/app-v0.4.8.md) - 2026-12-01
