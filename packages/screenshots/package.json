@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@playwright/test": "catalog:",
-    "@wterm/core": "0.5.10",
+    "@wterm/core": "0.6.1",
     "@wterm/dom": "0.5.10",
     "sharp": "catalog:",
     "zod": "catalog:"
