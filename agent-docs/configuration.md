@@ -153,6 +153,8 @@ See also [AGENTS.md](../AGENTS.md), [servers.md](servers.md), [database.md](data
   - Each message is one `POST <endpoint>` with `Authorization: Bearer <token>` and a JSON body `{ to, from, subject, html, text }`; any 2xx means accepted, anything else fails the send.
   - The driver has no verification request, so the dashboard's mail check skips it and a save stores it unchecked.
 - **Structured outputs on `openai-compatible`.** Off, the endpoint gets `json_object` mode and the schema goes into the prompt (`structuredOutput` in `src/services/llm/structured-output.ts`, decided per call), so summaries need a much larger context window. Turn it on only when the endpoint supports `json_schema`.
+- **`openai-compatible` models read an empty tool-call argument string as `{}`** (`src/services/llm/empty-tool-input.ts` → `withEmptyToolInput`). Some gateways send `""` for a tool that takes no input, which Mastra rejects as unparseable, so the agent could never call a tool such as `listDrives`.
+  - It is a `Proxy` over the provider's model, not `wrapLanguageModel`: Mastra reads `supportsStructuredOutputs` off the model to pick its schema conversion, and a wrapped model drops it, which changes every structured request.
 - **The runner section also carries workflow retention and inbound settings**: `stepDataDays` and `historyDays` ([workflow-runs.md](workflow-runs.md)), and `publicUrl` and `trustedProxies` ([workflow-graph.md](workflow-graph.md)).
   - Webhook and push addresses use `publicUrl`, else `BETTER_AUTH_URL` (`inboundBase`); push subscriptions start only while `publicUrl` is set.
   - `trustedProxies` takes a list or one comma-separated string; the dashboard edits it as text. It serves only the webhook **Only from these IPs** check.

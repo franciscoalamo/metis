@@ -3,6 +3,7 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
 import type { OpenAICompatibleLLMConfig } from "@/config/schema";
 
+import { withEmptyToolInput } from "../empty-tool-input";
 import type { LlmDriver } from "../types";
 
 export function createOpenAiCompatibleDriver(cfg: OpenAICompatibleLLMConfig): LlmDriver {
@@ -13,9 +14,9 @@ export function createOpenAiCompatibleDriver(cfg: OpenAICompatibleLLMConfig): Ll
     supportsStructuredOutputs: cfg.structuredOutputs,
   });
   return {
-    chat: provider(cfg.chatModel),
-    smartReply: provider(cfg.smartReplyModel),
-    classifier: provider(cfg.classifierModel),
-    summary: provider(cfg.summaryModel),
+    chat: withEmptyToolInput(provider(cfg.chatModel)),
+    smartReply: withEmptyToolInput(provider(cfg.smartReplyModel)),
+    classifier: withEmptyToolInput(provider(cfg.classifierModel)),
+    summary: withEmptyToolInput(provider(cfg.summaryModel)),
   };
 }
