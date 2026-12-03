@@ -3,16 +3,14 @@
 import "@xyflow/react/dist/style.css";
 import { Button } from "@metis/ui/components/button";
 import {
-  applyEdgeChanges,
-  applyNodeChanges,
   Background,
   BackgroundVariant,
   type Connection,
   type Edge,
-  type EdgeChange,
+  type EdgeChangeset,
   type IsValidConnection,
   MiniMap,
-  type NodeChange,
+  type NodeChangeset,
   Panel,
   ReactFlow,
   useReactFlow,
@@ -241,20 +239,22 @@ export function WorkflowCanvas() {
   const nodes = useMemo(() => withLive(base, live), [base, live]);
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<StepFlowNode>[]) => {
+    (changes: NodeChangeset<StepFlowNode>) => {
       const moved = Object.fromEntries(
-        changes.flatMap((c) =>
-          c.type === "position" && c.dragging === false && c.position && !live.get(c.id)?.dragging
-            ? [[c.id, c.position]]
-            : [],
-        ),
+        changes
+          .toArray()
+          .flatMap((c) =>
+            c.type === "position" && c.dragging === false && c.position && !live.get(c.id)?.dragging
+              ? [[c.id, c.position]]
+              : [],
+          ),
       );
       if (Object.keys(moved).length > 0) store.getState().moveNodes(moved);
       setLive((prev) => {
-        const next = applyNodeChanges(changes, withLive(base, prev));
+        const next = changes.applyTo(withLive(base, prev));
         return new Map(next.map((n) => [n.id, liveFields(n)]));
       });
-      const picks = changes.flatMap((c) => (c.type === "select" ? [c] : []));
+      const picks = changes.getByType("select");
       if (picks.length > 0) {
         const next = new Set(store.getState().selected);
         for (const pick of picks) {
@@ -273,10 +273,10 @@ export function WorkflowCanvas() {
     [graph, overlay, animate, pickedEdges],
   );
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) =>
+    (changes: EdgeChangeset) =>
       setPickedEdges((prev) => {
         const current = edges.map((e) => ({ ...e, selected: prev.has(e.id) }));
-        const next = applyEdgeChanges(changes, current);
+        const next = changes.applyTo(current);
         return new Set(next.filter((e) => e.selected).map((e) => e.id));
       }),
     [edges],
@@ -346,7 +346,7 @@ export function WorkflowCanvas() {
         fitView
         fitViewOptions={graphFitOptions(isMobile, nodes, edges)}
         proOptions={{ hideAttribution: true }}
-        colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+        forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
         className="bg-background"
       >
         <Background

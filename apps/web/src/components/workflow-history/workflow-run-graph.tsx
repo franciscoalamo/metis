@@ -149,7 +149,7 @@ export function WorkflowRunGraph({
           fitView
           fitViewOptions={graphFitOptions(isMobile, nodes, edges)}
           proOptions={{ hideAttribution: true }}
-          colorMode={resolvedTheme === "dark" ? "dark" : "light"}
+          forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
           className={cn("bg-background", locked && "[&_.react-flow__pane]:!touch-auto")}
         >
           <Background
