@@ -89,7 +89,6 @@ const handle = async (request: Request, jwt: JWTPayload) => {
     httpPath: "/api/mcp",
     req,
     res,
-    options: { serverless: true },
   });
   try {
     return await Promise.race([toFetchResponse(res), served.then(() => toFetchResponse(res))]);

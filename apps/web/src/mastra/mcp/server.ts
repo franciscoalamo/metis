@@ -298,6 +298,6 @@ export function buildMcpServer(
     name: "metis-suite",
     version: "0.1.0",
     tools,
-    protocolVersion: "2026-07-28",
+    legacy: "stateless",
   });
 }
