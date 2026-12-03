@@ -1,21 +1,29 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useEffectEvent } from "react";
 
+import { route } from "@/lib/route";
 import { useComposeStore } from "@/store/compose-store";
 
 export function ComposeLink() {
-  const compose = useSearchParams().get("compose");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const compose = searchParams.get("compose");
   const open = useComposeStore((s) => s.open);
 
-  useEffect(() => {
-    if (compose !== "new") return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete("compose");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  const consume = useEffectEvent(() => {
+    const rest = new URLSearchParams(searchParams);
+    rest.delete("compose");
+    const query = rest.toString();
+    router.replace(route(query ? `${pathname}?${query}` : pathname), { scroll: false });
     open("new");
-  }, [compose, open]);
+  });
+
+  useEffect(() => {
+    if (compose === "new") consume();
+  }, [compose]);
 
   return null;
 }

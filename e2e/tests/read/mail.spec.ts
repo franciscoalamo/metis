@@ -330,3 +330,16 @@ test("a compose link opens a new message and clears itself from the address", as
   await expect(composer(page)).toBeVisible();
   await expect(page).not.toHaveURL(/compose=/);
 });
+
+test("a compose link opened in place opens a new message every time", async ({ page, account }) => {
+  const link = `${mailPath(account)}?compose=new`;
+  await page.goto(link);
+  for (let round = 0; round < 2; round += 1) {
+    await expect(composer(page)).toBeVisible();
+    await expect(page).not.toHaveURL(/compose=/);
+    await composer(page).getByRole("button", { name: "Close compose" }).click();
+    await expect(composer(page)).toBeHidden();
+    await page.evaluate(`window.metisOpen(${JSON.stringify(link)})`);
+  }
+  await expect(composer(page)).toBeVisible();
+});
