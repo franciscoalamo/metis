@@ -102,9 +102,9 @@ See also [AGENTS.md](../AGENTS.md), [ai-agents.md](ai-agents.md), [auth.md](auth
 - **A request.**
   - `requireMcpAuth` verifies signature, issuer, audience and expiry against the JWKS and answers 401 with the RFC 9728 `WWW-Authenticate` challenge.
   - The route resolves the `mcp_client` row joined to its user (`resolveMcpClient`) and rate-limits per client (`rateLimit` in `route.ts`).
-  - It builds a fresh `MCPServer` with `buildMcpServer(capabilities.tools, { instanceRole })` and bridges the Fetch request to Node with `fetch-to-node` in serverless mode.
-- **Both protocol eras from one endpoint.** `protocolVersion: "2026-07-28"` in `buildMcpServer` makes `@mastra/mcp` serve modern clients (a per-request envelope) natively and legacy clients (an `initialize` handshake) through the SDK's stateless fallback; the CIMD side uses `metadataProfile: "mcp-2026-07-28"` in `src/auth/base.ts`.
-- **Transport is stateless Streamable HTTP**, because a per-request server in serverless mode holds no cross-request state or long-lived connection.
+  - It builds a fresh `MCPServer` with `buildMcpServer(capabilities.tools, { instanceRole })` and bridges the Fetch request to Node with `fetch-to-node`.
+- **Both protocol eras from one endpoint.** `@mastra/mcp` serves modern clients (a per-request envelope) natively, and `legacy: "stateless"` in `buildMcpServer` answers legacy clients (an `initialize` handshake) with a fresh sessionless server, which would otherwise get the unsupported-protocol-version error; the CIMD side uses `metadataProfile: "mcp-2026-07-28"` in `src/auth/base.ts`.
+- **Transport is stateless Streamable HTTP**, because a per-request server holds no cross-request state or long-lived connection.
 - **Scoping a call.**
   - The route sets `req.auth` (`McpAuthInfo`, whose `extra` carries the user, their instance role and hidden list) on the bridged request; `@mastra/mcp` relays it as `authInfo`.
   - `mcpScopeFromCall(requestContext, workspaceId)` checks the id against `mcpVisibleWorkspaces`, then the shared `resolveWorkspaceScope` resolves resources and fresh tokens, cookie-free.
