@@ -13,7 +13,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.3
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.53.3
 	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
-	github.com/aws/smithy-go v1.28.12
+	github.com/aws/smithy-go v1.28.13
 	github.com/cloudflare/cloudflare-go/v7 v7.15.0
 	github.com/google/go-containerregistry v0.22.1
 	github.com/trymetis/metis/apps/cli v0.0.0
