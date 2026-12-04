@@ -9,7 +9,7 @@ COPY --from=pruner /app/out/json/ .
 RUN bun install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 
-FROM node:26-slim@sha256:0d1e33586362bb9e608c4e751e7a9e7edb55c9ac11461ed5666af696cc461dd4
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 WORKDIR /app
 COPY --from=deps /app /app
 COPY e2e/gateway-cloudflare/wrangler.jsonc e2e/gateway-cloudflare/start.sh /e2e/
