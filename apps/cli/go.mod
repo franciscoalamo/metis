@@ -17,7 +17,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.3
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.53.3
 	github.com/aws/aws-sdk-go-v2/service/sts v1.54.0
-	github.com/aws/smithy-go v1.28.12
+	github.com/aws/smithy-go v1.28.13
 	github.com/cloudflare/cloudflare-go/v7 v7.15.0
 	github.com/compose-spec/compose-go/v2 v2.17.0
 	github.com/containerd/errdefs v1.0.0
