@@ -452,7 +452,7 @@ services:
       retries: 60
 
   proxy:
-    image: haproxy:3.4.9@sha256:39bdd1c7c84c0ecdf74a3c72163195d2debbb6aeb0518059cb9bd88763fa38ac
+    image: haproxy:3.5.0@sha256:963e56e93ee970ee2d1c88fe32664d274259e3b21ade20c3a87f98a30f410290
     volumes:
       - ./proxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - ./tls/resend-gateway:/usr/local/etc/haproxy/tls/resend-gateway:ro
