@@ -40,7 +40,7 @@
       "nodemailer": "^10.2.1",
       "otpauth": "^9.5.2",
       "oxfmt": "0.81.0",
-      "oxlint": "1.89.0",
+      "oxlint": "1.97.0",
       "postal-mime": "^4.1.4",
       "react": "19.3.1",
       "react-dom": "19.3.1",
