@@ -37,7 +37,7 @@
     "@better-auth/cimd": "^1.7.13",
     "@better-auth/mcp": "^1.7.13",
     "@better-auth/oauth-provider": "^1.7.13",
-    "@better-auth/utils": "0.5.1",
+    "@better-auth/utils": "0.5.3",
     "@bufbuild/protobuf": "catalog:",
     "@connectrpc/connect": "catalog:",
     "@connectrpc/connect-node": "catalog:",
